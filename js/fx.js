@@ -26,14 +26,19 @@
     'gl_FragColor=s;}'
   ].join('\n');
 
-  // Proper HDR composite -> gentle camera vignette -> ACESFilmic tone mapping -> sRGB output!
+  // Proper HDR composite -> subtle photographic clarity & gentle vignette -> ACESFilmic tone mapping -> sRGB output!
   var fsFinal = [
     'uniform sampler2D tScene,tBloom;uniform float bloomStr;varying vec2 vUv;',
     'void main(){',
-    '  vec3 hdr = texture2D(tScene, vUv).rgb + texture2D(tBloom, vUv).rgb * bloomStr;',
+    '  vec3 sceneCol = texture2D(tScene, vUv).rgb;',
+    '  vec3 bloomCol = texture2D(tBloom, vUv).rgb;',
+    '  vec3 hdr = sceneCol + bloomCol * bloomStr;',
+    '  // Subtle HDR shadow/highlight micro-contrast & rich warm-neutral filmic balance',
+    '  float lum = dot(hdr, vec3(0.2126, 0.7152, 0.0722));',
+    '  hdr = mix(vec3(lum), hdr, 1.06);',
     '  vec2 d = vUv - 0.5;',
-    '  float vig = 1.0 - dot(d, d) * 0.28;',
-    '  gl_FragColor = vec4(hdr * vig, 1.0);',
+    '  float vig = 1.0 - dot(d, d) * 0.20;',
+    '  gl_FragColor = vec4(max(hdr * vig, vec3(0.0)), 1.0);',
     '  #include <tonemapping_fragment>',
     '  #include <colorspace_fragment>',
     '}'
@@ -81,7 +86,7 @@
         quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
         matBright = new THREE.ShaderMaterial({
           vertexShader: vs, fragmentShader: fsBright,
-          uniforms: { tDiffuse: { value: null }, threshold: { value: 0.90 } },
+          uniforms: { tDiffuse: { value: null }, threshold: { value: 0.98 } },
           depthTest: false, depthWrite: false, toneMapped: false
         });
         matBlur = new THREE.ShaderMaterial({
@@ -91,13 +96,13 @@
         });
         matFinal = new THREE.ShaderMaterial({
           vertexShader: vs, fragmentShader: fsFinal,
-          uniforms: { tScene: { value: null }, tBloom: { value: null }, bloomStr: { value: 0.36 } },
+          uniforms: { tScene: { value: null }, tBloom: { value: null }, bloomStr: { value: 0.32 } },
           depthTest: false, depthWrite: false, toneMapped: true
         });
         quad = mkQuad(matFinal);
         quadScene.add(quad);
-        var sz = renderer.getSize(new THREE.Vector2());
-        resize(sz.x, sz.y);
+        var sz = renderer.getDrawingBufferSize(new THREE.Vector2());
+        resize(Math.max(1, sz.x), Math.max(1, sz.y));
         ok = true;
       } catch (e) { console.warn('fx init failed', e); ok = false; }
       return this;
@@ -106,8 +111,9 @@
     render: function () {
       if (!ok || !enabled) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
       try {
-        var sz = renderer.getSize(new THREE.Vector2());
-        if (rtScene.width !== sz.x || rtScene.height !== sz.y) resize(sz.x, sz.y);
+        var sz = renderer.getDrawingBufferSize(new THREE.Vector2());
+        var rw = Math.max(1, sz.x), rh = Math.max(1, sz.y);
+        if (rtScene.width !== rw || rtScene.height !== rh) resize(rw, rh);
         renderer.setRenderTarget(rtScene);
         renderer.render(scene, camera);
         draw(matBright, rtBright);

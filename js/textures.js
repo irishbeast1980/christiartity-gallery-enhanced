@@ -2,7 +2,8 @@
 (function(){
   var T=THREE, srgb=T.SRGBColorSpace, rep=T.RepeatWrapping;
   function cv(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c;}
-  function tex(c,s){var t=new T.CanvasTexture(c);if(s!==false)t.colorSpace=srgb;t.wrapS=t.wrapT=rep;t.anisotropy=8;return t;}
+  function aniso(){return (window.CG&&CG.maxAnisotropy)?CG.maxAnisotropy:16;}
+  function tex(c,s){var t=new T.CanvasTexture(c);if(s!==false)t.colorSpace=srgb;t.wrapS=t.wrapT=rep;t.anisotropy=aniso();t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;return t;}
   function speckle(ctx,w,h,n,a){for(var i=0;i<n;i++){var v=Math.random()>.5?255:0;
     ctx.fillStyle='rgba('+v+','+v+','+v+','+a+')';ctx.fillRect(Math.random()*w|0,Math.random()*h|0,1,1);}}
   function grime(ctx,w,h,n,a){for(var i=0;i<n;i++){var r=2+Math.random()*6;
@@ -91,49 +92,68 @@
     },
     makeGatewayPlaque:function(title,subtitle,comingSoon){
       var c=cv(1024,256),x=c.getContext('2d');
+      // Deep obsidian museum stone backing for maximum contrast down the nave
       var bg=x.createLinearGradient(0,0,0,256);
-      bg.addColorStop(0,comingSoon?'#1c1f24':'#1a1815');
-      bg.addColorStop(0.5,comingSoon?'#14161a':'#12100e');
-      bg.addColorStop(1,comingSoon?'#1c1f24':'#1b1814');
+      bg.addColorStop(0,comingSoon?'#181b21':'#141216');
+      bg.addColorStop(0.5,comingSoon?'#0f1116':'#09080b');
+      bg.addColorStop(1,comingSoon?'#181b21':'#141216');
       x.fillStyle=bg;x.fillRect(0,0,1024,256);
-      // Carved stone/brass double border with corner rivets
-      x.strokeStyle=comingSoon?'#7a808a':'#d9b454';x.lineWidth=8;x.strokeRect(10,10,1004,236);
-      x.strokeStyle=comingSoon?'#4e545e':'#8a6c28';x.lineWidth=2.5;x.strokeRect(22,22,980,212);
-      var corners=[[34,34],[990,34],[34,222],[990,222]];
-      x.fillStyle=comingSoon?'#7a808a':'#e3c064';
-      for(var i=0;i<corners.length;i++){x.beginPath();x.arc(corners[i][0],corners[i][1],5,0,6.283);x.fill();}
-      // Uppercase carved title
-      var up=(title||'').toUpperCase();
-      var fs=68;
-      x.font='700 '+fs+'px Georgia,serif';
-      while(x.measureText(up).width>910&&fs>28){fs-=2;x.font='700 '+fs+'px Georgia,serif';}
-      x.textAlign='center';x.textBaseline='middle';
-      x.fillStyle='rgba(0,0,0,0.75)';
-      x.fillText(up,514,subtitle?104:132);
-      x.fillStyle=comingSoon?'#b8bec8':'#f4d888';
-      x.fillText(up,512,subtitle?101:129);
-      if(subtitle){
-        // Thin ornamental divider
-        x.strokeStyle=comingSoon?'rgba(140,148,160,0.45)':'rgba(218,180,86,0.55)';
-        x.lineWidth=2;
-        x.beginPath();x.moveTo(310,152);x.lineTo(714,152);x.stroke();
-        x.font='500 32px Georgia,serif';
-        x.fillStyle=comingSoon?'#9aa2ae':'#ddd0b2';
-        x.fillText(subtitle,512,190);
+      if(!comingSoon){
+        var sheen=x.createRadialGradient(512,30,10,512,90,460);
+        sheen.addColorStop(0,'rgba(255,228,158,0.14)');
+        sheen.addColorStop(1,'rgba(0,0,0,0)');
+        x.fillStyle=sheen;x.fillRect(0,0,1024,256);
       }
-      var t=new T.CanvasTexture(c);t.colorSpace=srgb;t.anisotropy=8;return t;
+      // Bright double burnished-gold museum border with corner studs
+      x.strokeStyle=comingSoon?'#8a929e':'#f5d57a';x.lineWidth=10;x.strokeRect(9,9,1006,238);
+      x.strokeStyle=comingSoon?'#555c68':'#c89c3c';x.lineWidth=3;x.strokeRect(23,23,978,210);
+      var corners=[[36,36],[988,36],[36,220],[988,220]];
+      x.fillStyle=comingSoon?'#98a0ac':'#ffe599';
+      for(var i=0;i<corners.length;i++){x.beginPath();x.arc(corners[i][0],corners[i][1],6,0,6.283);x.fill();}
+      // Large, bold, bright-ivory/champagne-gold serif title
+      var up=(title||'').toUpperCase();
+      var fs=82;
+      x.font='700 '+fs+'px Georgia,serif';
+      while(x.measureText(up).width>920&&fs>34){fs-=2;x.font='700 '+fs+'px Georgia,serif';}
+      x.textAlign='center';x.textBaseline='middle';
+      x.fillStyle='rgba(0,0,0,0.92)';
+      x.fillText(up,515,subtitle?98:132);
+      x.fillStyle=comingSoon?'#d2d8e2':'#fff6db';
+      x.fillText(up,512,subtitle?94:128);
+      if(subtitle){
+        // Clean high-contrast artwork count badge
+        x.font='600 36px Georgia,serif';
+        var sw=Math.min(460,Math.max(250,x.measureText(subtitle).width+64));
+        var bx=512-sw/2,by=156,bh=54,br=27;
+        x.fillStyle=comingSoon?'rgba(32,36,44,0.92)':'rgba(34,26,12,0.95)';
+        x.beginPath();
+        x.moveTo(bx+br,by);x.lineTo(bx+sw-br,by);x.quadraticCurveTo(bx+sw,by,bx+sw,by+br);
+        x.lineTo(bx+sw,by+bh-br);x.quadraticCurveTo(bx+sw,by+bh,bx+sw-br,by+bh);
+        x.lineTo(bx+br,by+bh);x.quadraticCurveTo(bx,by+bh,bx,by+bh-br);
+        x.lineTo(bx,by+br);x.quadraticCurveTo(bx,by,bx+br,by);
+        x.closePath();x.fill();
+        x.strokeStyle=comingSoon?'rgba(160,168,180,0.65)':'rgba(245,213,122,0.85)';
+        x.lineWidth=2.5;x.stroke();
+        x.fillStyle=comingSoon?'#c8d0dc':'#f8e2a2';
+        x.fillText(subtitle,512,by+bh/2+2);
+      }
+      var t=new T.CanvasTexture(c);t.colorSpace=srgb;t.anisotropy=aniso();
+      t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;
+      return t;
     },
     makePaintingPlaque:function(title){
       var c=cv(640,112),x=c.getContext('2d');
-      x.fillStyle='#15120f';x.fillRect(0,0,640,112);
-      x.strokeStyle='#cba54a';x.lineWidth=4;x.strokeRect(5,5,630,102);
-      x.strokeStyle='#7a5e22';x.lineWidth=1.5;x.strokeRect(11,11,618,90);
-      var fs=30;
+      x.fillStyle='#100e0c';x.fillRect(0,0,640,112);
+      x.strokeStyle='#e2bd5e';x.lineWidth=4;x.strokeRect(5,5,630,102);
+      x.strokeStyle='#8c6c28';x.lineWidth=1.5;x.strokeRect(11,11,618,90);
+      var fs=31;
       x.font='600 '+fs+'px Georgia,serif';
       while(x.measureText(title).width>580&&fs>16){fs-=1;x.font='600 '+fs+'px Georgia,serif';}
-      x.fillStyle='#f0d68a';x.textAlign='center';x.textBaseline='middle';
+      x.fillStyle='#fff1c9';x.textAlign='center';x.textBaseline='middle';
       x.fillText(title,320,57);
-      var t=new T.CanvasTexture(c);t.colorSpace=srgb;t.anisotropy=8;return t;
+      var t=new T.CanvasTexture(c);t.colorSpace=srgb;t.anisotropy=aniso();
+      t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;
+      return t;
     },
     makeGlow:function(){
       var c=cv(128,128),x=c.getContext('2d');

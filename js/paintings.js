@@ -13,19 +13,19 @@ CG.hangPaintings = function (scene, paintings, slots) {
     slotsBySection[s.section].push(s);
   });
 
-  // Shared museum gilt, aged bronze, ebony sight fillet & brass picture-light materials
+  // Shared museum gilt, aged bronze, ebony sight fillet & brass picture-light materials (HDR tuned)
   var outerBronzeMat = new THREE.MeshStandardMaterial({
-    color: 0x6e5322, metalness: 0.72, roughness: 0.40, envMapIntensity: 1.25
+    color: 0x6e5322, metalness: 0.76, roughness: 0.34, envMapIntensity: 1.55
   });
   var brightGiltMat = new THREE.MeshStandardMaterial({
-    color: 0xd8b44c, metalness: 0.84, roughness: 0.24, envMapIntensity: 1.45,
-    emissive: 0x2a1c04, emissiveIntensity: 0.28
+    color: 0xe0bc54, metalness: 0.88, roughness: 0.20, envMapIntensity: 1.80,
+    emissive: 0x2c1d04, emissiveIntensity: 0.30
   });
   var ebonyFilletMat = new THREE.MeshStandardMaterial({
-    color: 0x16120e, metalness: 0.05, roughness: 0.88
+    color: 0x14100c, metalness: 0.04, roughness: 0.86
   });
   var brassMat = new THREE.MeshStandardMaterial({
-    color: 0xc8a048, metalness: 0.86, roughness: 0.26, envMapIntensity: 1.35
+    color: 0xd4ac50, metalness: 0.88, roughness: 0.22, envMapIntensity: 1.70
   });
   var diffuserMat = new THREE.MeshBasicMaterial({
     color: 0xffe4ae, toneMapped: false
@@ -140,7 +140,10 @@ CG.hangPaintings = function (scene, paintings, slots) {
 
     loader.load(painting.viewImage, function (tex) {
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 8;
+      tex.anisotropy = CG.maxAnisotropy || 16;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = true;
       var img = tex.image;
       var ratio = (img && img.naturalWidth && img.naturalHeight) ? (img.naturalWidth / img.naturalHeight) : DEFAULT_RATIO;
       var pw = H * ratio;
@@ -153,12 +156,13 @@ CG.hangPaintings = function (scene, paintings, slots) {
       plane.material = new THREE.MeshStandardMaterial({
         map: tex,
         bumpMap: canvasBump,
-        bumpScale: 0.005,
-        roughness: 0.48,
-        metalness: 0.02,
+        bumpScale: 0.0028,
+        roughness: 0.64,
+        metalness: 0.0,
+        envMapIntensity: 0.35,
         emissiveMap: tex,
         emissive: new THREE.Color(0xffffff),
-        emissiveIntensity: 0.46
+        emissiveIntensity: 0.50
       });
     });
 

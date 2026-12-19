@@ -127,7 +127,10 @@ CG.finishWorld = function (world, scene, data) {
       (function (p, px, py, vp) {
         loader.load(p.viewImage, function (tex) {
           tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = 8;
+          tex.anisotropy = CG.maxAnisotropy || 16;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.generateMipmaps = true;
           var img = tex.image;
           var aspect = img && img.width && img.height ? img.width / img.height : 512 / 700;
           var pw, ph;
@@ -139,12 +142,13 @@ CG.finishWorld = function (world, scene, data) {
           var mat = new THREE.MeshStandardMaterial({
             map: tex,
             bumpMap: canvasBump,
-            bumpScale: 0.006,
-            roughness: 0.48,
-            metalness: 0.02,
+            bumpScale: 0.0028,
+            roughness: 0.64,
+            metalness: 0.0,
+            envMapIntensity: 0.35,
             emissiveMap: tex,
             emissive: 0xffffff,
-            emissiveIntensity: 0.42
+            emissiveIntensity: 0.48
           });
           var cm = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
           cm.position.set(px, py, -47.48);

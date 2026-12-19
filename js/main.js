@@ -8,14 +8,15 @@ if(!gl){document.getElementById('loading').textContent='WebGL not available. Ple
 
 CG.ui.init();
 var vp=document.getElementById('viewport');
-var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.14;
+renderer.toneMappingExposure=1.22;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-if(CG.textures&&CG.textures.setMaxAnisotropy)CG.textures.setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
+CG.maxAnisotropy=renderer.capabilities.getMaxAnisotropy();
+if(CG.textures&&CG.textures.setMaxAnisotropy)CG.textures.setMaxAnisotropy(CG.maxAnisotropy);
 renderer.setSize(innerWidth,innerHeight);
 vp.appendChild(renderer.domElement);
 
@@ -231,7 +232,7 @@ document.getElementById('quality-toggle').addEventListener('click',function(){
     world.setQuality('medium');if(fx)fx.setEnabled(false);
     btn.textContent='Quality: Med';
   }else{
-    quality='high';renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+    quality='high';renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     world.setQuality('high');if(fx)fx.setEnabled(true);
     btn.textContent='Quality: High';
   }

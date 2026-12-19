@@ -19,39 +19,41 @@
     return w;
   };
 
-  // Procedural cathedral interior PMREM environment map (gives realistic reflections on gilt, iron, brass & worn flagstones)
+  // High-dynamic-range procedural cathedral interior PMREM environment map (rich reflections on gilt, brass, iron & worn flagstones)
   CG.applyEnvironment = function (renderer, scene) {
     try {
-      var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      var c = document.createElement('canvas'); c.width = 1024; c.height = 512;
       var x = c.getContext('2d');
-      // Base dark cool stone interior gradient (ceiling -> walls -> floor)
-      var bg = x.createLinearGradient(0, 0, 0, 256);
-      bg.addColorStop(0.0, '#3a4250');
-      bg.addColorStop(0.28, '#2c323c');
-      bg.addColorStop(0.55, '#252930');
-      bg.addColorStop(0.75, '#1b1e24');
-      bg.addColorStop(1.0, '#121418');
-      x.fillStyle = bg; x.fillRect(0, 0, 512, 256);
+      // Rich cathedral sky-vault -> stone nave -> dark flagstone floor bounce gradient
+      var bg = x.createLinearGradient(0, 0, 0, 512);
+      bg.addColorStop(0.0, '#4a5a74');
+      bg.addColorStop(0.22, '#343d4c');
+      bg.addColorStop(0.50, '#272a32');
+      bg.addColorStop(0.76, '#1c1d22');
+      bg.addColorStop(1.0, '#0f1014');
+      x.fillStyle = bg; x.fillRect(0, 0, 1024, 512);
 
-      // Muted stained-glass clerestory window reflections along upper walls
-      var winColors = ['#4d74be', '#a64250', '#c49646', '#468a6a', '#5278c2', '#a84856'];
-      for (var i = 0; i < 12; i++) {
-        var wx = (i + 0.5) * (512 / 12);
-        var g = x.createRadialGradient(wx, 82, 2, wx, 82, 26);
-        g.addColorStop(0, winColors[i % winColors.length]);
-        g.addColorStop(0.45, 'rgba(130,150,180,0.28)');
+      // Luminous jewel-toned stained-glass clerestory windows along upper walls
+      var winColors = ['#6698f0', '#d85064', '#f2bd58', '#52b886', '#72a4f5', '#dc5a6c'];
+      for (var i = 0; i < 14; i++) {
+        var wx = (i + 0.5) * (1024 / 14);
+        var g = x.createRadialGradient(wx, 150, 4, wx, 150, 56);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.22, winColors[i % winColors.length]);
+        g.addColorStop(0.55, 'rgba(155,180,220,0.32)');
         g.addColorStop(1, 'rgba(0,0,0,0)');
-        x.fillStyle = g; x.fillRect(wx - 28, 52, 56, 62);
+        x.fillStyle = g; x.fillRect(wx - 60, 90, 120, 124);
       }
 
-      // Warm golden candlelight reflection points along lower pier band
-      for (var j = 0; j < 8; j++) {
-        var cx = (j + 0.5) * (512 / 8);
-        var cg = x.createRadialGradient(cx, 152, 1, cx, 152, 22);
-        cg.addColorStop(0, 'rgba(255,205,120,0.95)');
-        cg.addColorStop(0.4, 'rgba(235,145,60,0.35)');
+      // Warm golden sanctuary & sconce candlelight specular hotspots along lower pier band
+      for (var j = 0; j < 10; j++) {
+        var cx = (j + 0.5) * (1024 / 10);
+        var cg = x.createRadialGradient(cx, 304, 2, cx, 304, 48);
+        cg.addColorStop(0, 'rgba(255,238,185,1.0)');
+        cg.addColorStop(0.25, 'rgba(255,196,104,0.88)');
+        cg.addColorStop(0.55, 'rgba(230,138,52,0.32)');
         cg.addColorStop(1, 'rgba(0,0,0,0)');
-        x.fillStyle = cg; x.fillRect(cx - 24, 128, 48, 48);
+        x.fillStyle = cg; x.fillRect(cx - 52, 252, 104, 104);
       }
 
       var envTex = new THREE.CanvasTexture(c);
@@ -86,71 +88,71 @@
     setRep(oakPBR, 1.5, 1.5);
 
     var wallMat = new THREE.MeshStandardMaterial({
-      color: 0xd0d4da,
+      color: 0xd4d8de,
       map: stonePBR ? stonePBR.map : null,
       normalMap: stonePBR ? stonePBR.normalMap : null,
-      normalScale: new THREE.Vector2(1.05, 1.05),
-      roughnessMap: stonePBR ? stonePBR.roughnessMap : null,
-      roughness: 0.94,
-      metalness: 0.03,
-      envMapIntensity: 0.55
-    });
-    var trimMat = new THREE.MeshStandardMaterial({
-      color: 0xdce0e6,
-      map: stonePBR ? stonePBR.map : null,
-      normalMap: stonePBR ? stonePBR.normalMap : null,
-      normalScale: new THREE.Vector2(0.85, 0.85),
-      roughnessMap: stonePBR ? stonePBR.roughnessMap : null,
-      roughness: 0.86,
-      metalness: 0.04,
-      envMapIntensity: 0.65
-    });
-    var ribMat = new THREE.MeshStandardMaterial({
-      color: 0xb8bec6,
-      map: stonePBR ? stonePBR.map : null,
-      normalMap: stonePBR ? stonePBR.normalMap : null,
-      normalScale: new THREE.Vector2(0.90, 0.90),
+      normalScale: new THREE.Vector2(1.32, 1.32),
       roughnessMap: stonePBR ? stonePBR.roughnessMap : null,
       roughness: 0.88,
       metalness: 0.04,
-      envMapIntensity: 0.60
+      envMapIntensity: 0.78
+    });
+    var trimMat = new THREE.MeshStandardMaterial({
+      color: 0xe0e4ea,
+      map: stonePBR ? stonePBR.map : null,
+      normalMap: stonePBR ? stonePBR.normalMap : null,
+      normalScale: new THREE.Vector2(1.08, 1.08),
+      roughnessMap: stonePBR ? stonePBR.roughnessMap : null,
+      roughness: 0.80,
+      metalness: 0.05,
+      envMapIntensity: 0.88
+    });
+    var ribMat = new THREE.MeshStandardMaterial({
+      color: 0xc0c6ce,
+      map: stonePBR ? stonePBR.map : null,
+      normalMap: stonePBR ? stonePBR.normalMap : null,
+      normalScale: new THREE.Vector2(1.18, 1.18),
+      roughnessMap: stonePBR ? stonePBR.roughnessMap : null,
+      roughness: 0.82,
+      metalness: 0.05,
+      envMapIntensity: 0.82
     });
     var vaultMat = new THREE.MeshStandardMaterial({
-      color: 0xd2d6dc,
+      color: 0xd6dae0,
       map: vaultPBR ? vaultPBR.map : null,
       normalMap: vaultPBR ? vaultPBR.normalMap : null,
-      normalScale: new THREE.Vector2(0.85, 0.85),
+      normalScale: new THREE.Vector2(1.08, 1.08),
       roughnessMap: vaultPBR ? vaultPBR.roughnessMap : null,
-      roughness: 0.92,
-      metalness: 0.02,
-      envMapIntensity: 0.45,
+      roughness: 0.88,
+      metalness: 0.03,
+      envMapIntensity: 0.65,
       side: THREE.DoubleSide
     });
     var floorMat = new THREE.MeshStandardMaterial({
-      color: 0xc8ccd2,
+      color: 0xcdd1d8,
       map: floorPBR ? floorPBR.map : null,
       normalMap: floorPBR ? floorPBR.normalMap : null,
-      normalScale: new THREE.Vector2(1.1, 1.1),
+      normalScale: new THREE.Vector2(1.38, 1.38),
       roughnessMap: floorPBR ? floorPBR.roughnessMap : null,
-      roughness: 0.95,
+      roughness: 0.78,
+      metalness: 0.08,
+      envMapIntensity: 1.42
+    });
+    var oakMat = new THREE.MeshStandardMaterial({
+      color: 0xdcc9b4,
+      map: oakPBR ? oakPBR.map : null,
+      normalMap: oakPBR ? oakPBR.normalMap : null,
+      normalScale: new THREE.Vector2(0.95, 0.95),
+      roughnessMap: oakPBR ? oakPBR.roughnessMap : null,
+      roughness: 0.76,
       metalness: 0.06,
       envMapIntensity: 1.05
     });
-    var oakMat = new THREE.MeshStandardMaterial({
-      color: 0xd8c6b2,
-      map: oakPBR ? oakPBR.map : null,
-      normalMap: oakPBR ? oakPBR.normalMap : null,
-      normalScale: new THREE.Vector2(0.75, 0.75),
-      roughnessMap: oakPBR ? oakPBR.roughnessMap : null,
-      roughness: 0.85,
-      metalness: 0.05,
-      envMapIntensity: 0.85
-    });
     var ironMat = new THREE.MeshStandardMaterial({
-      color: 0x1e2024,
-      roughness: 0.36,
-      metalness: 0.88,
-      envMapIntensity: 1.15
+      color: 0x1d2026,
+      roughness: 0.28,
+      metalness: 0.90,
+      envMapIntensity: 1.50
     });
 
     // Upgrade existing nave geometry materials & enable soft shadows cleanly
@@ -197,19 +199,19 @@
         }
       }
 
-      // Tune base lights for authentic dim cool English cathedral daylight (warmth comes from sconces & picture lights)
+      // Calibrated HDR cathedral daylight (deep atmospheric shadows + crisp sunlit stone & warm sconce contrast)
       if (o.isHemisphereLight) {
-        o.color.setHex(0x9fb4cf);
-        o.groundColor.setHex(0x282b30);
-        o.intensity = 0.72;
+        o.color.setHex(0xa8bdd8);
+        o.groundColor.setHex(0x22252b);
+        o.intensity = 0.78;
       }
       if (o.isAmbientLight) {
-        o.color.setHex(0x8894a6);
-        o.intensity = 0.24;
+        o.color.setHex(0x8490a2);
+        o.intensity = 0.20;
       }
       if (o.isDirectionalLight) {
-        o.color.setHex(0xd4e2f5);
-        o.intensity = 1.45;
+        o.color.setHex(0xdfe9f8);
+        o.intensity = 1.72;
         o.position.set(16, 26, -12);
         o.target.position.set(-2, 0, -24);
         scene.add(o.target);
@@ -231,8 +233,8 @@
       }
     });
 
-    // Deep cool slate cathedral depth fog (creates authentic aerial perspective down the 48m nave)
-    scene.fog = new THREE.FogExp2(0x2c313a, 0.0082);
+    // Crisp atmospheric cathedral depth fog (keeps distant archway headings clear down the 48m nave)
+    scene.fog = new THREE.FogExp2(0x282d36, 0.0066);
     scene.background = new THREE.Color(0x22262e);
 
     // Subtle cool upward vault fill lights so ribbed stone vaulting & triforium read with rich sculptural relief

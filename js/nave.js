@@ -590,28 +590,51 @@
     var sideSections = [], featuredSection = null;
     sections.forEach(function (s) { if (s.id === featured) featuredSection = s; else sideSections.push(s); });
 
-    // Shared brass/stone plaque frame materials
-    var plaqueBackingMat = new THREE.MeshStandardMaterial({ color: 0x3b3d42, roughness: 0.78, metalness: 0.15 });
-    var plaqueBrassMat = new THREE.MeshStandardMaterial({ color: 0xc9a34a, roughness: 0.30, metalness: 0.82, envMapIntensity: 1.35 });
+    // Shared museum obsidian/burnished-brass plaque frame materials
+    var plaqueBackingMat = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.68, metalness: 0.22 });
+    var plaqueBrassMat = new THREE.MeshStandardMaterial({
+      color: 0xe6c15a, roughness: 0.22, metalness: 0.88, envMapIntensity: 1.65,
+      emissive: 0x3b2908, emissiveIntensity: 0.42
+    });
+    var plaqueLightBarMat = new THREE.MeshBasicMaterial({ color: 0xffebb8, toneMapped: false });
 
     function makeGatewaySign(title, count, comingSoon, w, h) {
       var g = new THREE.Group();
-      var backing = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, h + 0.16, 0.10), plaqueBackingMat);
+      var backing = new THREE.Mesh(new THREE.BoxGeometry(w + 0.22, h + 0.22, 0.12), plaqueBackingMat);
       backing.castShadow = true;
       g.add(backing);
-      var trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, h + 0.08, 0.12), plaqueBrassMat);
+      var trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.14), plaqueBrassMat);
       g.add(trim);
       var sub = comingSoon ? 'Coming Soon' : (count + (count === 1 ? ' Artwork' : ' Artworks'));
       var tex = T.makeGatewayPlaque ? T.makeGatewayPlaque(title, sub, comingSoon) : T.makeLabel(title);
       var face = new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
         new THREE.MeshStandardMaterial({
-          map: tex, roughness: 0.40, metalness: 0.12,
-          emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: comingSoon ? 0.32 : 0.62
+          map: tex, roughness: 0.34, metalness: 0.08,
+          emissiveMap: tex, emissive: 0xfff6dc, emissiveIntensity: comingSoon ? 0.42 : 0.78
         })
       );
-      face.position.z = 0.068;
+      face.position.z = 0.078;
       g.add(face);
+      if (!comingSoon) {
+        // Warm brass museum light hood & subtle glow along the top edge of the plaque
+        var hood = new THREE.Mesh(new THREE.BoxGeometry(w * 0.68, 0.07, 0.18), plaqueBrassMat);
+        hood.position.set(0, h / 2 + 0.12, 0.11);
+        g.add(hood);
+        var bar = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.62, 0.045), plaqueLightBarMat);
+        bar.rotation.x = Math.PI / 2 + 0.25;
+        bar.position.set(0, h / 2 + 0.082, 0.14);
+        bar.raycast = function () {};
+        g.add(bar);
+        var halo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: 0xffe4a8, transparent: true, opacity: 0.22,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        halo.position.set(0, 0.05, 0.12);
+        halo.scale.set(w * 1.18, h * 1.45, 1);
+        halo.raycast = function () {};
+        g.add(halo);
+      }
       return g;
     }
 
@@ -736,9 +759,9 @@
       }));
       gs.position.set(cx + dirX * 1.1, 3.0, cz); gs.scale.set(2.6, 4.2, 1); gs.raycast = function () {}; scene.add(gs);
 
-      // High-contrast 3D stone-and-brass Gateway Plaque cleanly above the pointed arch apex
-      var sign = makeGatewaySign(sec.title, countBySec[sec.id] || 0, !!sec.comingSoon, 3.25, 0.82);
-      sign.position.set(cx + (dirX > 0 ? -0.34 : 0.34), archApexY + 0.68, cz);
+      // Prominent 3D museum Gateway Plaque cleanly above the pointed arch apex (~38% larger)
+      var sign = makeGatewaySign(sec.title, countBySec[sec.id] || 0, !!sec.comingSoon, 4.45, 1.16);
+      sign.position.set(cx + (dirX > 0 ? -0.44 : 0.44), archApexY + 0.84, cz);
       sign.rotation.y = dirX > 0 ? -Math.PI / 2 : Math.PI / 2;
       scene.add(sign);
 
@@ -756,9 +779,9 @@
     leftOpenings.forEach(function (oz, idx) { if (leftSections[idx]) sideRoomData.push(buildRoom(-9, oz, -1, leftSections[idx])); });
     rightOpenings.forEach(function (oz, idx) { if (rightSections[idx]) sideRoomData.push(buildRoom(9, oz, 1, rightSections[idx])); });
 
-    // Grand Gateway Plaque above the Festive sanctuary portal
-    var fSign = makeGatewaySign(fRoom.title, fCount, false, 4.0, 0.86);
-    fSign.position.set(0, portalH + portalRise + 1.24, -47.58);
+    // Grand Gateway Plaque above the Festive sanctuary portal (~38% larger)
+    var fSign = makeGatewaySign(fRoom.title, fCount, false, 5.45, 1.32);
+    fSign.position.set(0, portalH + portalRise + 1.36, -47.48);
     scene.add(fSign);
 
     // Painting slots (eye-level y = 2.15m, generously spaced on all 3 interior walls)

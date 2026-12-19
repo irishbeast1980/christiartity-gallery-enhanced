@@ -4,9 +4,9 @@
   window.CG = window.CG || {};
   CG.textures = CG.textures || {};
 
-  var maxAniso = 8;
+  var maxAniso = 16;
   CG.textures.setMaxAnisotropy = function (n) {
-    maxAniso = Math.min(8, Math.max(1, n || 8));
+    maxAniso = Math.min(16, Math.max(1, n || 16));
   };
 
   function mulberry32(a) {
@@ -92,6 +92,9 @@
     if (isColor) t.colorSpace = srgb;
     t.wrapS = t.wrapT = rep;
     t.anisotropy = maxAniso;
+    t.minFilter = T.LinearMipmapLinearFilter;
+    t.magFilter = T.LinearFilter;
+    t.generateMipmaps = true;
     t.needsUpdate = true;
     return t;
   }
