@@ -1,0 +1,180 @@
+// js/paintings.js — Museum-grade stepped gilt frames, brass picture-light bars, crisp paintings & clickable plaques
+window.CG = window.CG || {};
+CG.hangPaintings = function (scene, paintings, slots) {
+  var clickables = [];
+  var bySection = {};
+  (paintings || []).forEach(function (p) {
+    if (!bySection[p.section]) bySection[p.section] = [];
+    bySection[p.section].push(p);
+  });
+  var slotsBySection = {};
+  (slots || []).forEach(function (s) {
+    if (!slotsBySection[s.section]) slotsBySection[s.section] = [];
+    slotsBySection[s.section].push(s);
+  });
+
+  // Shared museum gilt, aged bronze, ebony sight fillet & brass picture-light materials
+  var outerBronzeMat = new THREE.MeshStandardMaterial({
+    color: 0x6e5322, metalness: 0.72, roughness: 0.40, envMapIntensity: 1.25
+  });
+  var brightGiltMat = new THREE.MeshStandardMaterial({
+    color: 0xd8b44c, metalness: 0.84, roughness: 0.24, envMapIntensity: 1.45,
+    emissive: 0x2a1c04, emissiveIntensity: 0.28
+  });
+  var ebonyFilletMat = new THREE.MeshStandardMaterial({
+    color: 0x16120e, metalness: 0.05, roughness: 0.88
+  });
+  var brassMat = new THREE.MeshStandardMaterial({
+    color: 0xc8a048, metalness: 0.86, roughness: 0.26, envMapIntensity: 1.35
+  });
+  var diffuserMat = new THREE.MeshBasicMaterial({
+    color: 0xffe4ae, toneMapped: false
+  });
+  var canvasBump = CG.textures && CG.textures.makeCanvasBump ? CG.textures.makeCanvasBump() : null;
+  var loader = new THREE.TextureLoader();
+
+  // Shared picture-light geometries
+  var plMountGeo = new THREE.BoxGeometry(0.26, 0.07, 0.045);
+  var plArmGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.34, 6);
+  var plHoodGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.86, 10);
+  var plDiffGeo = new THREE.PlaneGeometry(0.78, 0.042);
+
+  var H = 2.05, MAX_W = 2.30, OFF = 0.06, DEFAULT_RATIO = 0.72;
+
+  function buildSlot(slot, painting) {
+    if (!painting) return;
+    var g = new THREE.Group();
+    g.position.set(slot.x, slot.y, slot.z);
+    g.rotation.y = slot.rotY;
+
+    var W = H * DEFAULT_RATIO;
+    var curH = H;
+
+    // Viewing pose: 2.35m along outward wall normal, facing painting squarely (yaw = slot.rotY)
+    var viewDist = slot.viewDist || 2.35;
+    var viewPose = {
+      x: slot.x + viewDist * Math.sin(slot.rotY),
+      z: slot.z + viewDist * Math.cos(slot.rotY),
+      yaw: slot.rotY,
+      pitch: 0.08
+    };
+
+    // 3-stepped museum gilt frame (scaled dynamically once aspect ratio loads)
+    var outerFrame = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.085), outerBronzeMat);
+    outerFrame.position.z = OFF + 0.042;
+    outerFrame.castShadow = true; outerFrame.receiveShadow = true;
+    outerFrame.userData.painting = painting;
+    outerFrame.userData.view = viewPose;
+    g.add(outerFrame);
+    clickables.push(outerFrame);
+
+    var giltRim = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.075), brightGiltMat);
+    giltRim.position.z = OFF + 0.068;
+    giltRim.userData.painting = painting;
+    giltRim.userData.view = viewPose;
+    g.add(giltRim);
+    clickables.push(giltRim);
+
+    var fillet = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.05), ebonyFilletMat);
+    fillet.position.z = OFF + 0.088;
+    g.add(fillet);
+
+    // Canvas plane
+    var placeholder = new THREE.MeshStandardMaterial({ color: 0x262018, roughness: 0.65 });
+    var plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), placeholder);
+    plane.position.z = OFF + 0.118;
+    plane.userData.painting = painting;
+    plane.userData.view = viewPose;
+    g.add(plane);
+    clickables.push(plane);
+
+    // Brass picture-light fixture above frame
+    var lg = new THREE.Group();
+    var mount = new THREE.Mesh(plMountGeo, brassMat);
+    lg.add(mount);
+    [-0.20, 0.20].forEach(function (ax) {
+      var arm = new THREE.Mesh(plArmGeo, brassMat);
+      arm.rotation.x = Math.PI / 2 - 0.18;
+      arm.position.set(ax, 0.03, 0.17);
+      lg.add(arm);
+    });
+    var hood = new THREE.Mesh(plHoodGeo, brassMat);
+    hood.rotation.z = Math.PI / 2;
+    hood.position.set(0, 0.055, 0.34);
+    lg.add(hood);
+    var diff = new THREE.Mesh(plDiffGeo, diffuserMat);
+    diff.rotation.x = Math.PI / 2 + 0.35;
+    diff.position.set(0, 0.025, 0.33);
+    diff.raycast = function () {};
+    lg.add(diff);
+    g.add(lg);
+
+    // Readable brass museum plaque underneath
+    var plaque = null;
+    if (CG.textures && (CG.textures.makePaintingPlaque || CG.textures.makeLabel)) {
+      var pTex = CG.textures.makePaintingPlaque ? CG.textures.makePaintingPlaque(painting.title) : CG.textures.makeLabel(painting.title);
+      plaque = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.48, 0.26),
+        new THREE.MeshStandardMaterial({
+          map: pTex, roughness: 0.42, metalness: 0.18,
+          emissiveMap: pTex, emissive: 0xffffff, emissiveIntensity: 0.30
+        })
+      );
+      plaque.userData.painting = painting;
+      plaque.userData.view = viewPose;
+      g.add(plaque);
+      clickables.push(plaque);
+    }
+
+    function applySize(pw, ph) {
+      W = pw; curH = ph;
+      var fw = 0.12;
+      outerFrame.scale.set(W + fw * 2.4, curH + fw * 2.4, 1);
+      giltRim.scale.set(W + fw * 1.6, curH + fw * 1.6, 1);
+      fillet.scale.set(W + 0.06, curH + 0.06, 1);
+      plane.scale.set(W, curH, 1);
+      lg.position.set(0, curH / 2 + fw * 1.25 + 0.13, OFF + 0.04);
+      if (plaque) plaque.position.set(0, -(curH / 2 + fw * 1.2 + 0.24), OFF + 0.06);
+    }
+    applySize(W, curH);
+
+    loader.load(painting.viewImage, function (tex) {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      var img = tex.image;
+      var ratio = (img && img.naturalWidth && img.naturalHeight) ? (img.naturalWidth / img.naturalHeight) : DEFAULT_RATIO;
+      var pw = H * ratio;
+      var ph = H;
+      if (pw > MAX_W) {
+        pw = MAX_W;
+        ph = MAX_W / ratio;
+      }
+      applySize(pw, ph);
+      plane.material = new THREE.MeshStandardMaterial({
+        map: tex,
+        bumpMap: canvasBump,
+        bumpScale: 0.005,
+        roughness: 0.48,
+        metalness: 0.02,
+        emissiveMap: tex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: 0.46
+      });
+    });
+
+    scene.add(g);
+  }
+
+  Object.keys(slotsBySection).forEach(function (sec) {
+    var secSlots = slotsBySection[sec];
+    var secPaintings = bySection[sec] || [];
+    if (secPaintings.length > secSlots.length) {
+      console.warn('CG.hangPaintings: extra paintings in section "' + sec + '" skipped (' + (secPaintings.length - secSlots.length) + ')');
+    }
+    for (var i = 0; i < Math.min(secSlots.length, secPaintings.length); i++) {
+      buildSlot(secSlots[i], secPaintings[i]);
+    }
+  });
+
+  return clickables;
+};

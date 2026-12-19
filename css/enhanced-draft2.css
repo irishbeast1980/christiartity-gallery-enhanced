@@ -1,0 +1,455 @@
+/* css/enhanced-draft2.css – loaded after css/enhanced.css (mobile touch + clean HUD + artwork sheet) */
+
+html, body {
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+}
+
+#viewport, #viewport canvas {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Never show legacy joystick */
+#joystick {
+  display: none !important;
+}
+
+/* ── Top Banner & HUD Bar (zero overlap on desktop & 390x844 mobile) ── */
+#banner {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  padding: 2px 12px;
+  font-size: .76rem;
+  line-height: 1.35;
+}
+
+#hud-top {
+  position: fixed;
+  top: calc(26px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  pointer-events: none;
+}
+
+.hud-left, .hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+/* Override fixed positions from enhanced.css so buttons flow cleanly inside #hud-top */
+#hud-top .back-basic,
+#hud-top .quality-toggle,
+#hud-top #sound-toggle,
+#hud-top .hud-btn {
+  position: static;
+  top: auto;
+  left: auto;
+  right: auto;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: .92rem;
+  letter-spacing: .03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+.hud-btn-gold {
+  background: linear-gradient(135deg, #c9a54a, #e6c977);
+  color: #0f0d0b;
+  border: 1px solid #8a6b24;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+
+#hud-top .quality-toggle,
+#hud-top #sound-toggle {
+  background: rgba(15, 13, 11, .76);
+  border: 1px solid #c9a54a;
+  color: #e6c977;
+  backdrop-filter: blur(4px);
+}
+
+#hud-top .quality-toggle:hover,
+#hud-top #sound-toggle:hover {
+  background: rgba(30, 24, 18, .9);
+}
+
+/* ── Chapel Jump Drawer ── */
+.chapel-drawer {
+  position: fixed;
+  top: calc(70px + env(safe-area-inset-top));
+  left: 10px;
+  z-index: 65;
+  width: min(290px, calc(100vw - 20px));
+  max-height: calc(100dvh - 150px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(18, 15, 12, .95);
+  border: 1px solid #c9a54a;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .65);
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+
+.chapel-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(201, 165, 74, .35);
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #e6c977;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+#chapel-drawer-close {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(201, 165, 74, .18);
+  color: #e6c977;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chapel-list {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chapel-item {
+  width: 100%;
+  text-align: left;
+  background: rgba(239, 227, 196, .06);
+  border: 1px solid rgba(201, 165, 74, .2);
+  border-radius: 5px;
+  color: #efe3c4;
+  font-family: 'EB Garamond', serif;
+  font-size: 1rem;
+  padding: 10px 12px;
+  min-height: 42px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chapel-item:hover,
+.chapel-item:active {
+  background: rgba(201, 165, 74, .22);
+  border-color: #c9a54a;
+  color: #fff8e6;
+}
+
+.chapel-basic-link {
+  display: block;
+  text-align: center;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(201, 165, 74, .3);
+  color: #e6c977;
+  text-decoration: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: .92rem;
+}
+
+/* ── Bottom HUD (Section Label + Return Button, strictly stacked with no overlap) ── */
+#section-label {
+  position: fixed;
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: rgba(15, 13, 11, .62);
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 165, 74, .35);
+  font-family: 'Cormorant Garamond', serif;
+  font-variant: small-caps;
+  font-size: 1.02rem;
+  letter-spacing: .12em;
+  color: #e6c977;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.return-shop {
+  position: fixed;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  background: linear-gradient(135deg, #b8912f, #e6c977);
+  color: #1a1a1a;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: .98rem;
+  letter-spacing: .06em;
+  padding: 9px 22px;
+  min-height: 42px;
+  border: 1px solid #7a5f22;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .4);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .2s;
+}
+.return-shop:hover {
+  opacity: .9;
+}
+
+/* ── Help Overlay: hide desktop keyboard hints on touch devices ── */
+body.is-touch .help-desktop {
+  display: none;
+}
+@media (pointer: coarse) {
+  .help-desktop {
+    display: none;
+  }
+}
+
+/* ── Artwork View & Buy Modal / Sheet ── */
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(8, 6, 4, .84);
+  backdrop-filter: blur(4px);
+}
+
+.popup {
+  width: min(94vw, 540px);
+  max-height: calc(100dvh - 28px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #efe3c4;
+  color: #1a1612;
+  border: 2px solid #c9a54a;
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px rgba(201, 165, 74, .22), 0 12px 36px rgba(0, 0, 0, .7);
+  position: relative;
+}
+
+.popup-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 165, 74, .85);
+  background: rgba(239, 227, 196, .95);
+  color: #1a1612;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.popup-media {
+  position: relative;
+  background: #0f0d0b;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  min-height: 220px;
+  max-height: 48dvh;
+  cursor: zoom-in;
+}
+
+.popup-media.is-zoomed {
+  cursor: grab;
+}
+
+.popup-img {
+  max-width: 100%;
+  max-height: 45dvh;
+  object-fit: contain;
+  display: block;
+  transform-origin: center center;
+  transition: transform .12s ease-out;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.popup-zoom-controls {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+}
+
+.popup-zoom-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 165, 74, .75);
+  background: rgba(15, 13, 11, .82);
+  color: #e6c977;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.popup-label {
+  padding: 16px 18px 18px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+}
+
+.popup-section {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: .82rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #7a5a18;
+  margin-bottom: 4px;
+}
+
+.popup-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 1.48rem;
+  line-height: 1.2;
+  margin: 0 0 8px;
+  color: #1a1612;
+}
+
+.popup-story {
+  font-size: .98rem;
+  line-height: 1.5;
+  margin: 0 0 14px;
+  border-top: 1px solid rgba(201, 165, 74, .45);
+  padding-top: 10px;
+  color: #2b241d;
+}
+
+.popup-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 2px;
+  margin-top: 8px;
+  background: #efe3c4;
+  border-top: 1px solid rgba(201, 165, 74, .45);
+}
+
+.popup-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: #1a1612;
+}
+
+.popup-buy {
+  background: linear-gradient(135deg, #b8912f, #e6c977);
+  color: #0f0d0b;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: .04em;
+  padding: 10px 22px;
+  min-height: 46px;
+  border: 1px solid #7a5f22;
+  border-radius: 7px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Mobile Layout (<= 600px, e.g. 390x844) ── */
+@media (max-width: 600px) {
+  #banner {
+    font-size: .7rem;
+    padding: 2px 10px;
+  }
+
+  #hud-top {
+    top: calc(24px + env(safe-area-inset-top));
+    padding: 0 8px;
+  }
+
+  /* Move Basic gallery link into Chapels drawer on small screens so top bar never crowds */
+  #hud-top .back-basic {
+    display: none;
+  }
+
+  #hud-top .quality-toggle,
+  #hud-top #sound-toggle,
+  #hud-top .hud-btn {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: .84rem;
+  }
+
+  .popup-overlay {

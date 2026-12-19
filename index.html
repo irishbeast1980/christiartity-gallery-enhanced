@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>ChristiARTity – Enhanced preview (draft)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/enhanced.css">
+  <link rel="stylesheet" href="css/enhanced-draft2.css">
+</head>
+<body>
+  <div id="banner">DRAFT – Enhanced preview</div>
+  <div id="hud-top">
+    <div class="hud-left">
+      <button id="chapel-menu-btn" class="hud-btn hud-btn-gold" type="button" aria-expanded="false" aria-controls="chapel-drawer">Chapels &#9662;</button>
+      <a id="back-basic" class="back-basic" href="../christiartity-gallery/index.html">Basic gallery</a>
+    </div>
+    <div class="hud-right">
+      <button id="quality-toggle" class="quality-toggle" type="button">Quality: High</button>
+      <button id="sound-toggle" type="button">Sound: Off</button>
+    </div>
+  </div>
+  <nav id="chapel-drawer" class="chapel-drawer" aria-label="Jump to chapel" hidden>
+    <div class="chapel-drawer-head">
+      <span>Jump to Chapel</span>
+      <button id="chapel-drawer-close" type="button" aria-label="Close chapel menu">&times;</button>
+    </div>
+    <div id="chapel-list" class="chapel-list"></div>
+    <a class="chapel-basic-link" href="../christiartity-gallery/index.html">Switch to Basic gallery</a>
+  </nav>
+  <div id="viewport"></div>
+  <div id="section-label"></div>
+  <button id="return-shop" class="return-shop" type="button">Return to main nave</button>
+  <div id="help" class="help-overlay">
+    <div class="card">
+      <h1>ChristiARTity – Enhanced Cathedral</h1>
+      <p class="help-desktop">Desktop: Click the floor to walk there, click an archway to enter a chapel, click any painting to view &amp; buy, or double-click a painting to glide right up to it. Move with WASD / arrows, drag to look, scroll to zoom.</p>
+      <p class="help-touch">Touch: Tap the floor to glide there, tap an archway to enter a chapel, drag with 1 finger to look around, pinch or spread with 2 fingers to zoom, and tap any painting to view &amp; buy.</p>
+      <button id="start-btn" type="button">Enter the cathedral</button>
+    </div>
+  </div>
+  <div id="loading">Building the cathedral…</div>
+  <div id="message" hidden></div>
+  <div id="popup" class="popup-overlay" hidden>
+    <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+      <button class="popup-close" type="button" aria-label="Close">&times;</button>
+      <div class="popup-media" id="popup-media">
+        <img class="popup-img" alt="" draggable="false">
+        <div class="popup-zoom-controls" aria-label="Image zoom controls">
+          <button type="button" class="popup-zoom-btn" data-zoom="out" aria-label="Zoom out">&minus;</button>
+          <button type="button" class="popup-zoom-btn" data-zoom="reset" aria-label="Reset zoom">1&times;</button>
+          <button type="button" class="popup-zoom-btn" data-zoom="in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="popup-label">
+        <div class="popup-section"></div>
+        <h2 id="popup-title" class="popup-title"></h2>
+        <p class="popup-story"></p>
+        <div class="popup-footer">
+          <span class="popup-price"></span>
+          <a class="popup-buy" target="_blank" rel="noopener">Buy on Etsy</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script src="data/paintings.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/textures-pbr.js"></script>
+  <script src="js/textures-glass.js"></script>
+  <script src="js/nave.js"></script>
+  <script src="js/cathedral-detail.js"></script>
+  <script src="js/nave-finish.js"></script>
+  <script src="js/look.js"></script>
+  <script src="js/paintings.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ui-fix.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/zoom.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

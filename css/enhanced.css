@@ -1,0 +1,29 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#0f0d0b;font-family:'EB Garamond',serif;color:#efe3c4}
+#viewport{position:fixed;inset:0;touch-action:none;user-select:none}
+#viewport canvas{display:block}
+[hidden]{display:none!important}
+#banner{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:40;background:rgba(120,20,30,.85);color:#e6c977;font-variant:small-caps;font-size:.85rem;padding:4px 14px;border-radius:0 0 6px 6px;border-bottom:1px solid #c9a54a;white-space:nowrap}
+.back-basic{position:fixed;top:8px;left:8px;z-index:41;background:linear-gradient(135deg,#c9a54a,#e6c977);color:#0f0d0b;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:.9rem;padding:6px 12px;min-height:36px;border:none;border-radius:4px;text-decoration:none;display:inline-flex;align-items:center}
+#sound-toggle{position:fixed;top:8px;right:8px;z-index:41;background:rgba(15,13,11,.7);border:1px solid #c9a54a;color:#e6c977;font-family:'EB Garamond',serif;font-size:.85rem;padding:6px 12px;border-radius:4px;cursor:pointer}
+#section-label{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:30;font-family:'Cormorant Garamond',serif;font-variant:small-caps;font-size:1.1rem;letter-spacing:.15em;color:#e6c977;text-shadow:0 0 8px rgba(201,165,74,.6);pointer-events:none}
+.help-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,rgba(8,6,4,.85),rgba(8,6,4,.95))}
+.help-overlay .card{max-width:460px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 28px;background:rgba(239,227,196,.06);border:1px solid rgba(201,165,74,.3);border-radius:8px;color:#efe3c4}
+.help-overlay h1{font-family:'Cormorant Garamond',serif;color:#e6c977;font-size:1.6rem;margin:0 0 12px}
+.help-overlay p{font-size:.95rem;line-height:1.5;margin:8px 0}
+#start-btn{margin-top:18px;background:linear-gradient(135deg,#c9a54a,#e6c977);color:#0f0d0b;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.1rem;padding:10px 28px;min-height:48px;border:none;border-radius:6px;cursor:pointer}
+#loading{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#0f0d0b;color:#c9a54a;font-style:italic;font-size:1.1rem}
+#message{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:70;background:#efe3c4;color:#0f0d0b;padding:18px 24px;border-radius:6px;border:2px solid #c9a54a;font-size:1rem;max-width:360px;text-align:center}
+#joystick{position:fixed;left:24px;bottom:24px;z-index:35;width:120px;height:120px;border-radius:50%;background:rgba(15,13,11,.45);border:2px solid #c9a54a;display:block}
+#joystick .knob{position:absolute;width:50px;height:50px;border-radius:50%;background:rgba(201,165,74,.55);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.popup-overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,6,4,.78)}
+.popup{width:min(92vw,520px);max-height:min(88vh,760px);display:flex;flex-direction:column;overflow:hidden;background:#efe3c4;color:#0f0d0b;border:2px solid #c9a54a;border-radius:8px;box-shadow:0 0 0 4px rgba(201,165,74,.25),0 8px 32px rgba(0,0,0,.6);position:relative}
+.popup-close{position:absolute;top:6px;right:8px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(15,13,11,.15);font-size:1.4rem;cursor:pointer;z-index:1;line-height:40px;text-align:center}
+.popup-media{background:#0f0d0b;padding:12px;display:flex;align-items:center;justify-content:center}
+.popup-img{max-width:100%;max-height:42vh;object-fit:contain;display:block}
+.popup-label{padding:18px 22px;overflow-y:auto;flex:1}
+.popup-title{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.6rem;margin:0 0 8px}
+.popup-story{font-size:1rem;line-height:1.55;margin:0 0 14px;border-top:1px solid rgba(201,165,74,.4);padding-top:10px}
+.popup-footer{display:flex;justify-content:space-between;align-items:center}
+.popup-price{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.5rem}
+.popup-buy{background:linear-gradient(135deg,#c9a54a,#e6c977);color:#0f0d0b;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1rem;padding:8px 20px;min-height:44px;border:none;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:600px){#banner{font-size:.72rem;padding:3px 10px}.back-basic{top:34px}.help-overlay .card{padding:22px;max-width:calc(100vw - 32px)}.help-overlay h1{font-size:1.35rem}}
