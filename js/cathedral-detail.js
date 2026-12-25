@@ -317,6 +317,222 @@
       candleLights.push({ light: pl, base: 3.0, phase: pIdx * 2.3 });
     });
 
+
+    // =========================================================================
+    // 5. GRAND TWO-TIER GOTHIC WROUGHT-IRON & BRASS NAVE CHANDELIERS + VAULT BOSSES
+    // =========================================================================
+    var giltBossMat = new THREE.MeshStandardMaterial({
+      color: 0xe0bc54, metalness: 0.88, roughness: 0.22, envMapIntensity: 1.85,
+      emissive: 0x2a1c04, emissiveIntensity: 0.25
+    });
+    var brassDetailMat = new THREE.MeshStandardMaterial({
+      color: 0xd8b256, metalness: 0.88, roughness: 0.24, envMapIntensity: 1.75
+    });
+    var waxMat = new THREE.MeshStandardMaterial({ color: 0xf7eed8, roughness: 0.55 });
+    var flameBasicMat = new THREE.MeshBasicMaterial({ color: 0xfff2c6, toneMapped: false });
+
+    // Gilded Gothic ornamental vault bosses along the central nave spine
+    var bossGeo = new THREE.OctahedronGeometry(0.28, 1);
+    [-4.8, -9.6, -14.4, -19.2, -24.0, -28.8, -33.6, -38.4, -43.2].forEach(function (bz) {
+      var boss = new THREE.Mesh(bossGeo, giltBossMat);
+      boss.scale.set(1.2, 0.55, 1.2);
+      boss.position.set(0, 15.65, bz);
+      group.add(boss);
+    });
+
+    // 4 Grand two-tier Gothic ring chandeliers suspended from the central vault bosses
+    var naveChZs = [-9.6, -19.2, -28.8, -38.4];
+    var ringBigGeo = new THREE.TorusGeometry(1.42, 0.048, 8, 28);
+    var ringTopGeo = new THREE.TorusGeometry(0.84, 0.036, 8, 22);
+    var chChainGeo = new THREE.CylinderGeometry(0.022, 0.022, 8.2, 6);
+    var chStemGeo = new THREE.CylinderGeometry(0.032, 0.045, 1.65, 8);
+    var chCupGeo = new THREE.CylinderGeometry(0.055, 0.035, 0.055, 8);
+    var chWaxGeo = new THREE.CylinderGeometry(0.026, 0.030, 0.24, 6);
+    var chFlameGeo = new THREE.SphereGeometry(0.034, 6, 6);
+
+    naveChZs.forEach(function (cz, idx) {
+      var chY = 7.45;
+      var cg = new THREE.Group();
+      cg.position.set(0, chY, cz);
+
+      // Suspension chain up to vault boss (y = 15.65)
+      var chain = new THREE.Mesh(chChainGeo, ironMat);
+      chain.position.y = 4.1;
+      cg.add(chain);
+
+      // Central wrought-iron & brass finial stem
+      var stem = new THREE.Mesh(chStemGeo, ironMat);
+      stem.position.y = 0.55;
+      cg.add(stem);
+      var finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), brassDetailMat);
+      finial.scale.set(0.9, 1.6, 0.9);
+      finial.position.y = -0.35;
+      cg.add(finial);
+
+      // Lower coronet ring (8 candles) + brass accent band
+      var rBig = new THREE.Mesh(ringBigGeo, ironMat);
+      rBig.rotation.x = Math.PI / 2;
+      cg.add(rBig);
+      var rBigGold = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.018, 6, 28), brassDetailMat);
+      rBigGold.rotation.x = Math.PI / 2;
+      rBigGold.position.y = 0.045;
+      cg.add(rBigGold);
+
+      // Upper crown ring (4 candles)
+      var rTop = new THREE.Mesh(ringTopGeo, ironMat);
+      rTop.rotation.x = Math.PI / 2;
+      rTop.position.y = 0.85;
+      cg.add(rTop);
+
+      // 4 diagonal wrought-iron suspension chains from stem to lower ring
+      for (var s = 0; s < 4; s++) {
+        var sa = s * Math.PI / 2 + Math.PI / 4;
+        var strut = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.98, 5), ironMat);
+        strut.position.set(Math.cos(sa) * 0.70, 0.72, Math.sin(sa) * 0.70);
+        strut.rotation.z = Math.cos(sa) * 0.74;
+        strut.rotation.x = -Math.sin(sa) * 0.74;
+        cg.add(strut);
+      }
+
+      function addChCandle(cx, cy, czOff, phase) {
+        var cup = new THREE.Mesh(chCupGeo, brassDetailMat);
+        cup.position.set(cx, cy + 0.04, czOff);
+        cg.add(cup);
+        var wax = new THREE.Mesh(chWaxGeo, waxMat);
+        wax.position.set(cx, cy + 0.17, czOff);
+        cg.add(wax);
+        var fl = new THREE.Mesh(chFlameGeo, flameBasicMat);
+        fl.scale.set(0.85, 2.0, 0.85);
+        fl.position.set(cx, cy + 0.32, czOff);
+        fl.raycast = function () {};
+        cg.add(fl);
+        flames.push({ mesh: fl, phase: phase });
+      }
+
+      for (var c1 = 0; c1 < 8; c1++) {
+        var a1 = c1 * Math.PI / 4;
+        addChCandle(Math.cos(a1) * 1.42, 0, Math.sin(a1) * 1.42, idx * 3.1 + c1 * 0.9);
+      }
+      for (var c2 = 0; c2 < 4; c2++) {
+        var a2 = c2 * Math.PI / 2 + Math.PI / 4;
+        addChCandle(Math.cos(a2) * 0.84, 0.85, Math.sin(a2) * 0.84, idx * 2.7 + c2 * 1.4);
+      }
+
+      if (glowTex) {
+        var chHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: 0xffcf78, transparent: true, opacity: 0.44,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        chHalo.position.set(0, 0.42, 0);
+        chHalo.scale.set(4.4, 3.0, 1);
+        chHalo.raycast = function () {};
+        cg.add(chHalo);
+      }
+
+      group.add(cg);
+
+      // Warm golden chandelier light bathing the limestone piers, oak pews & marble floor
+      var chLight = new THREE.PointLight(0xffbe68, 13.5, 25, 1.7);
+      chLight.position.set(0, chY - 0.1, cz);
+      scene.add(chLight);
+      candleLights.push({ light: chLight, base: 13.5, phase: idx * 1.9 + 0.5 });
+    });
+
+    // =========================================================================
+    // 6. SANCTUARY PORTAL FLANKING BRASS CANDELABRA & RUBY SANCTUARY LAMP
+    // =========================================================================
+    [-3.35, 3.35].forEach(function (sx, si) {
+      var sg = new THREE.Group();
+      sg.position.set(sx, 0, -46.95);
+      var base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 0.24, 10), brassDetailMat);
+      base.position.y = 0.12; sg.add(base);
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.055, 1.95, 10), brassDetailMat);
+      shaft.position.y = 1.18; sg.add(shaft);
+      var knop = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), giltBossMat);
+      knop.position.y = 1.45; sg.add(knop);
+      var bar = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.045, 0.045), brassDetailMat);
+      bar.position.y = 2.15; sg.add(bar);
+      [-0.32, -0.16, 0, 0.16, 0.32].forEach(function (ox, oi) {
+        var cY = 2.18 + (oi === 2 ? 0.14 : (oi === 1 || oi === 3 ? 0.06 : 0));
+        var cup = new THREE.Mesh(chCupGeo, brassDetailMat);
+        cup.position.set(ox, cY, 0); sg.add(cup);
+        var wax = new THREE.Mesh(chWaxGeo, waxMat);
+        wax.position.set(ox, cY + 0.13, 0); sg.add(wax);
+        var fl = new THREE.Mesh(chFlameGeo, flameBasicMat);
+        fl.scale.set(0.85, 2.0, 0.85);
+        fl.position.set(ox, cY + 0.28, 0);
+        fl.raycast = function () {};
+        sg.add(fl);
+        flames.push({ mesh: fl, phase: si * 4.1 + oi * 1.1 });
+      });
+      if (glowTex) {
+        var sGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: 0xffd078, transparent: true, opacity: 0.48,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        sGlow.position.set(0, 2.48, 0);
+        sGlow.scale.set(1.65, 1.35, 1);
+        sGlow.raycast = function () {};
+        sg.add(sGlow);
+      }
+      group.add(sg);
+    });
+
+    // Hanging Ruby-Glass Sanctuary Lamp suspended under the North Sanctuary Portal Arch
+    (function addSanctuaryLamp() {
+      var lg = new THREE.Group();
+      lg.position.set(0, 6.25, -47.45);
+      var chain = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 2.6, 6), brassDetailMat);
+      chain.position.y = 1.35; lg.add(chain);
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 8, 18), giltBossMat);
+      rim.rotation.x = Math.PI / 2; lg.add(rim);
+      var rubyGlass = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.17, 0.11, 0.30, 12),
+        new THREE.MeshBasicMaterial({ color: 0xff3b2f, toneMapped: false })
+      );
+      rubyGlass.position.y = -0.08; lg.add(rubyGlass);
+      if (glowTex) {
+        var rGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: 0xff4c38, transparent: true, opacity: 0.56,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        rGlow.position.y = -0.05;
+        rGlow.scale.set(1.9, 1.9, 1);
+        rGlow.raycast = function () {};
+        lg.add(rGlow);
+      }
+      group.add(lg);
+      var rLight = new THREE.PointLight(0xff6b48, 5.0, 14, 1.8);
+      rLight.position.set(0, 6.1, -47.2);
+      scene.add(rLight);
+      candleLights.push({ light: rLight, base: 5.0, phase: 4.7 });
+    })();
+
+    // Grounded Contact AO shadow strips under every oak pew so they sit solidly on the marble floor
+    (function addPewContactAO() {
+      var pc = document.createElement('canvas'); pc.width = 64; pc.height = 64;
+      var px = pc.getContext('2d');
+      var pg = px.createRadialGradient(32, 32, 6, 32, 32, 30);
+      pg.addColorStop(0, 'rgba(8,6,4,0.68)');
+      pg.addColorStop(0.6, 'rgba(8,6,4,0.30)');
+      pg.addColorStop(1, 'rgba(8,6,4,0)');
+      px.fillStyle = pg; px.fillRect(0, 0, 64, 64);
+      var pewAoMat = new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(pc), transparent: true, depthWrite: false,
+        polygonOffset: true, polygonOffsetFactor: -1
+      });
+      var pewAoGeo = new THREE.PlaneGeometry(3.2, 1.35);
+      [-5.5, -8.5, -14.5, -17.5, -23.5, -26.5, -32.5, -35.5, -41.5, -44.5].forEach(function (pz) {
+        [-3.0, 3.0].forEach(function (pxPos) {
+          var m = new THREE.Mesh(pewAoGeo, pewAoMat);
+          m.rotation.x = -Math.PI / 2;
+          m.position.set(pxPos, 0.011, pz);
+          m.raycast = function () {};
+          group.add(m);
+        });
+      });
+    })();
+
     function update(t) {
       for (var i = 0; i < flames.length; i++) {
         var f = flames[i];

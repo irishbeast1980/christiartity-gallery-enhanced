@@ -1,4 +1,4 @@
-// data/paintings.js — Canonical ChristiARTity Enhanced Gallery Catalog (synced 19 Dec 2026)
+// data/paintings.js — Canonical ChristiARTity Enhanced Gallery Catalog (synced 25 Dec 2026 — 196 artworks)
 window.GALLERY_DATA = {
   "featuredSection": "festive",
   "sections": [
@@ -2209,6 +2209,234 @@ window.GALLERY_DATA = {
       "siteUrl": "https://christiartity.co.uk",
       "description": "",
       "story": "The Blessed Virgin Mary holding the Holy Rosary in gentle invitation to prayer."
+    },
+    {
+      "slug": "the-sacred-heart-in-gilded-illumination",
+      "title": "The Sacred Heart in Gilded Illumination",
+      "section": "devotional-visions",
+      "viewImage": "images/the-sacred-heart-in-gilded-illumination-view.jpg",
+      "price": "£3.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644558167/the-sacred-heart-in-gilded-illumination",
+      "payhipUrl": "https://payhip.com/b/o4IEN",
+      "siteUrl": "https://christiartity.co.uk/art/the-sacred-heart-in-gilded-illumination.html",
+      "description": "Painted in the timeless manner of Western medieval illumination, Christ reveals his Sacred Heart encircled with thorns, crowned with a cross, and ablaze with golden love. Burnished gold leaf, lapis blue, and delicate foliate ornament frame the image in quiet splendour. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches.",
+      "story": "Painted in the timeless manner of Western medieval illumination, Christ reveals his Sacred Heart encircled with thorns, crowned with a cross, and ablaze with golden love. Burnished gold leaf, lapis blue, and delicate foliate ornament frame the image in quiet splendour. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches."
+    },
+    {
+      "slug": "the-rosary-in-the-abbey-ruins",
+      "title": "The Rosary in the Abbey Ruins",
+      "section": "traditional",
+      "viewImage": "images/the-rosary-in-the-abbey-ruins-view.jpg",
+      "price": "£3.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644560155/the-rosary-in-the-abbey-ruins",
+      "payhipUrl": "https://payhip.com/b/ZUKfV",
+      "siteUrl": "https://christiartity.co.uk/art/the-rosary-in-the-abbey-ruins.html",
+      "description": "Warm golden sunset light streams through the soaring ivy-draped lancet arches of an ancient ruined English abbey, filling the silent stone nave with glowing evening mist. On a weathered limestone altar step in the foreground rests a carved dark wooden rosary with an antique brass crucifix beside fresh white Madonna lilies. A poetic tribute to enduring Catholic faith, quiet prayer, and timeless heritage. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches.",
+      "story": "Warm golden sunset light streams through the soaring ivy-draped lancet arches of an ancient ruined English abbey, filling the silent stone nave with glowing evening mist. On a weathered limestone altar step in the foreground rests a carved dark wooden rosary with an antique brass crucifix beside fresh white Madonna lilies. A poetic tribute to enduring Catholic faith, quiet prayer, and timeless heritage. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches."
+    },
+    {
+      "slug": "saint-joseph-in-the-quiet-garden",
+      "title": "Saint Joseph in the Quiet Garden",
+      "section": "saints",
+      "viewImage": "images/saint-joseph-in-the-quiet-garden-view.jpg",
+      "price": "£3.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644554992/saint-joseph-in-the-quiet-garden",
+      "payhipUrl": "https://payhip.com/b/DEZyW",
+      "siteUrl": "https://christiartity.co.uk/art/saint-joseph-in-the-quiet-garden.html",
+      "description": "Bathed in late afternoon golden light within a peaceful stone courtyard, Saint Joseph stands holding a flowering white lily staff and a wooden carpenter's square. His calm, watchful gaze honours him as the faithful guardian of the Holy Family and patron of the Church. Includes 2 high-resolution A3 print files in one download: one with the gold saints banner and one clean version without the banner. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches.",
+      "story": "Bathed in late afternoon golden light within a peaceful stone courtyard, Saint Joseph stands holding a flowering white lily staff and a wooden carpenter's square. His calm, watchful gaze honours him as the faithful guardian of the Holy Family and patron of the Church. Includes 2 high-resolution A3 print files in one download: one with the gold saints banner and one clean version without the banner. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches."
+    },
+    {
+      "slug": "the-rosary-of-the-sacred-hearts",
+      "title": "The Rosary of the Sacred Hearts",
+      "section": "sacred-objects-rosary",
+      "viewImage": "images/the-rosary-of-the-sacred-hearts-view.jpg",
+      "price": "£3.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644604574/the-rosary-of-the-sacred-hearts",
+      "payhipUrl": "https://payhip.com/b/MgG89",
+      "siteUrl": "https://christiartity.co.uk/art/the-rosary-of-the-sacred-hearts.html",
+      "description": "In the quiet glow of a candlelit prayer corner, a young woman in a lace mantilla holds up a ruby-red rosary as the Sacred Heart of Jesus and Our Lady appear in warm rays of golden light. Painted in a rich, reverent style with delicate lacework, a bedside Bible, and soft morning beams through the window, this piece captures the peace and closeness of praying the Rosary at home. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches.",
+      "story": "In the quiet glow of a candlelit prayer corner, a young woman in a lace mantilla holds up a ruby-red rosary as the Sacred Heart of Jesus and Our Lady appear in warm rays of golden light. Painted in a rich, reverent style with delicate lacework, a bedside Bible, and soft morning beams through the window, this piece captures the peace and closeness of praying the Rosary at home. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches."
+    },
+    {
+      "slug": "the-unseen-guest-at-mass",
+      "title": "The Unseen Guest at Mass",
+      "section": "latin-mass",
+      "viewImage": "images/the-unseen-guest-at-mass-view.jpg",
+      "price": "£3.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4646080027/the-unseen-guest-at-mass",
+      "payhipUrl": "https://payhip.com/b/JIQVh",
+      "siteUrl": "https://christiartity.co.uk/art/the-unseen-guest-at-mass.html",
+      "description": "In a great Gothic cathedral during the Traditional Latin Mass, the priest stands at the golden high altar while Our Lord appears in radiant golden light within the side archway, the unseen guest watching over His Church. Sunbeams stream through the stained glass and coloured light falls across the stone floor as the faithful pray in the pews. A reverent piece of Catholic wall art for the home, a prayer corner, or a Catholic gift. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches.",
+      "story": "In a great Gothic cathedral during the Traditional Latin Mass, the priest stands at the golden high altar while Our Lord appears in radiant golden light within the side archway, the unseen guest watching over His Church. Sunbeams stream through the stained glass and coloured light falls across the stone floor as the faithful pray in the pews. A reverent piece of Catholic wall art for the home, a prayer corner, or a Catholic gift. Print sizes: ready for UK/metric A3 and A4, as well as US Letter (8.5x11 inches), 8x10 inches, and 11x14 inches."
+    },
+    {
+      "slug": "station-vol2-01",
+      "title": "Station I: Jesus is Condemned to Death (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-01-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station I from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station I: Jesus is Condemned to Death — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-02",
+      "title": "Station II: Jesus Takes Up His Cross (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-02-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station II from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station II: Jesus Takes Up His Cross — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-03",
+      "title": "Station III: Jesus Falls the First Time (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-03-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station III from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station III: Jesus Falls the First Time — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-04",
+      "title": "Station IV: Jesus Meets His Mother (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-04-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station IV from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station IV: Jesus Meets His Mother — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-05",
+      "title": "Station V: Simon of Cyrene Helps Jesus Carry the Cross (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-05-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station V from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station V: Simon of Cyrene Helps Jesus Carry the Cross — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-06",
+      "title": "Station VI: Veronica Wipes the Face of Jesus (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-06-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station VI from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station VI: Veronica Wipes the Face of Jesus — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-07",
+      "title": "Station VII: Jesus Falls the Second Time (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-07-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station VII from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station VII: Jesus Falls the Second Time — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-08",
+      "title": "Station VIII: Jesus Meets the Women of Jerusalem (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-08-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station VIII from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station VIII: Jesus Meets the Women of Jerusalem — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-09",
+      "title": "Station IX: Jesus Falls the Third Time (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-09-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station IX from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station IX: Jesus Falls the Third Time — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-10",
+      "title": "Station X: Jesus is Stripped of His Garments (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-10-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station X from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station X: Jesus is Stripped of His Garments — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-11",
+      "title": "Station XI: Jesus is Nailed to the Cross (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-11-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station XI from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station XI: Jesus is Nailed to the Cross — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-12",
+      "title": "Station XII: Jesus Dies on the Cross (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-12-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station XII from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station XII: Jesus Dies on the Cross — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-13",
+      "title": "Station XIII: Jesus is Taken Down from the Cross (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-13-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station XIII from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station XIII: Jesus is Taken Down from the Cross — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
+    },
+    {
+      "slug": "station-vol2-14",
+      "title": "Station XIV: Jesus is Laid in the Tomb (Vol. 2 – Radiant Edition)",
+      "section": "stations-of-the-cross",
+      "viewImage": "images/station-vol2-14-view.jpg",
+      "price": "£4.99",
+      "etsyUrl": "https://www.etsy.com/uk/listing/4644597715",
+      "payhipUrl": "https://payhip.com/b/UzDeK",
+      "siteUrl": "https://christiartity.co.uk/collection/stations-of-the-cross.html",
+      "description": "Station XIV from the Stations of the Cross Volume 2 — Radiant Edition (Complete Set of 14 A3 300 dpi digital downloads in luminous traditional Catholic style). £4.99 direct on Payhip · £5.99 on Etsy.",
+      "story": "Station XIV: Jesus is Laid in the Tomb — Volume 2 (Radiant Edition). Complete set of 14 matching A3 prints: £4.99 direct or £5.99 on Etsy."
     }
   ]
 };

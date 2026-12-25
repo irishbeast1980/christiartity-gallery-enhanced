@@ -15,11 +15,11 @@ CG.hangPaintings = function (scene, paintings, slots) {
 
   // Shared museum gilt, aged bronze, ebony sight fillet & brass picture-light materials (HDR tuned)
   var outerBronzeMat = new THREE.MeshStandardMaterial({
-    color: 0x6e5322, metalness: 0.76, roughness: 0.34, envMapIntensity: 1.55
+    color: 0x5c4218, metalness: 0.82, roughness: 0.30, envMapIntensity: 1.75
   });
   var brightGiltMat = new THREE.MeshStandardMaterial({
-    color: 0xe0bc54, metalness: 0.88, roughness: 0.20, envMapIntensity: 1.80,
-    emissive: 0x2c1d04, emissiveIntensity: 0.30
+    color: 0xe6c158, metalness: 0.90, roughness: 0.28, envMapIntensity: 1.50,
+    emissive: 0x332206, emissiveIntensity: 0.26
   });
   var ebonyFilletMat = new THREE.MeshStandardMaterial({
     color: 0x14100c, metalness: 0.04, roughness: 0.86
@@ -107,6 +107,16 @@ CG.hangPaintings = function (scene, paintings, slots) {
     diff.position.set(0, 0.025, 0.33);
     diff.raycast = function () {};
     lg.add(diff);
+    if (CG.textures && CG.textures.makeGlow) {
+      var washGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: CG.textures.makeGlow(), color: 0xffe0a0, transparent: true, opacity: 0.20,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      washGlow.position.set(0, -0.36, 0.24);
+      washGlow.scale.set(1.75, 1.05, 1);
+      washGlow.raycast = function () {};
+      lg.add(washGlow);
+    }
     g.add(lg);
 
     // Readable brass museum plaque underneath
@@ -157,12 +167,12 @@ CG.hangPaintings = function (scene, paintings, slots) {
         map: tex,
         bumpMap: canvasBump,
         bumpScale: 0.0028,
-        roughness: 0.64,
+        roughness: 0.58,
         metalness: 0.0,
-        envMapIntensity: 0.35,
+        envMapIntensity: 0.42,
         emissiveMap: tex,
         emissive: new THREE.Color(0xffffff),
-        emissiveIntensity: 0.50
+        emissiveIntensity: 0.45
       });
     });
 

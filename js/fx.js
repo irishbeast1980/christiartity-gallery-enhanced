@@ -35,9 +35,9 @@
     '  vec3 hdr = sceneCol + bloomCol * bloomStr;',
     '  // Subtle HDR shadow/highlight micro-contrast & rich warm-neutral filmic balance',
     '  float lum = dot(hdr, vec3(0.2126, 0.7152, 0.0722));',
-    '  hdr = mix(vec3(lum), hdr, 1.06);',
+    '  hdr = mix(vec3(lum), hdr, 1.08);',
     '  vec2 d = vUv - 0.5;',
-    '  float vig = 1.0 - dot(d, d) * 0.20;',
+    '  float vig = 1.0 - dot(d, d) * 0.18;',
     '  gl_FragColor = vec4(max(hdr * vig, vec3(0.0)), 1.0);',
     '  #include <tonemapping_fragment>',
     '  #include <colorspace_fragment>',
@@ -86,7 +86,7 @@
         quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
         matBright = new THREE.ShaderMaterial({
           vertexShader: vs, fragmentShader: fsBright,
-          uniforms: { tDiffuse: { value: null }, threshold: { value: 0.98 } },
+          uniforms: { tDiffuse: { value: null }, threshold: { value: 0.88 } },
           depthTest: false, depthWrite: false, toneMapped: false
         });
         matBlur = new THREE.ShaderMaterial({
@@ -96,7 +96,7 @@
         });
         matFinal = new THREE.ShaderMaterial({
           vertexShader: vs, fragmentShader: fsFinal,
-          uniforms: { tScene: { value: null }, tBloom: { value: null }, bloomStr: { value: 0.32 } },
+          uniforms: { tScene: { value: null }, tBloom: { value: null }, bloomStr: { value: 0.28 } },
           depthTest: false, depthWrite: false, toneMapped: true
         });
         quad = mkQuad(matFinal);

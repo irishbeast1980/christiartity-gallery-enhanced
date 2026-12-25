@@ -19,24 +19,24 @@
 
   var LEAD = '#12100e';
   var IRON = 'rgba(14,12,11,0.82)';
-  var STONE = '#6e706e';
-  var STONE_DARK = '#484a49';
+  var STONE = '#8d8272';
+  var STONE_DARK = '#5a5044';
 
   // Muted medieval jewel palette (York Minster / Chartres inspired, never neon)
   var JEWELS = [
-    [36, 58, 108],   // deep sapphire
-    [112, 36, 46],   // deep ruby / wine
-    [146, 106, 44],  // antique amber / honey
-    [40, 82, 62],    // deep forest emerald
-    [72, 48, 88],    // muted amethyst
-    [48, 76, 108]    // steel cobalt
+    [44, 92, 198],   // Chartres sapphire
+    [186, 42, 54],   // luminous ruby crimson
+    [226, 162, 56],  // radiant burnished amber-gold
+    [44, 134, 92],   // sunlit emerald
+    [118, 66, 164],  // royal amethyst
+    [66, 124, 196]   // sunlit cobalt
   ];
-  // Pale silvery-sage grisaille glass (classic English cathedral quarries)
+  // Warm sunlit cathedral grisaille quarries
   var GRISAILLE = [
-    [122, 128, 122],
-    [112, 118, 116],
-    [130, 132, 124],
-    [104, 112, 114]
+    [182, 174, 156],
+    [168, 164, 150],
+    [192, 180, 158],
+    [156, 158, 148]
   ];
 
   function rgb(c, f) {

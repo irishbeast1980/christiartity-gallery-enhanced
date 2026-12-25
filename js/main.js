@@ -12,7 +12,7 @@ var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-perfo
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.22;
+renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 CG.maxAnisotropy=renderer.capabilities.getMaxAnisotropy();
@@ -55,6 +55,7 @@ function allMeshes(){
 }
 
 var controls=CG.createControls(camera,renderer.domElement,world.bounds,{onTap:onTap,onDoubleTap:onDoubleTap});
+CG._debug={controls:controls,world:world,camera:camera,scene:scene,openPopup:CG.ui.openPopup,closePopup:CG.ui.closePopup};
 controls.setPose(world.spawn.x,world.spawn.z,world.spawn.yaw,0);
 controls.setEnabled(false);
 

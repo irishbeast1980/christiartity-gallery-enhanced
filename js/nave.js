@@ -662,19 +662,65 @@
       rib.position.set(0, frH - 0.18, rz);
       scene.add(rib);
     }
-    // Warm brass pendant lanterns inside Festive sanctuary (lit dynamically by the 2-light Chapel Rig)
-    var lanternMat = new THREE.MeshBasicMaterial({ color: 0xffe4ad, toneMapped: false });
-    var lanternGeo = new THREE.SphereGeometry(0.16, 10, 8);
-    var chainGeo = new THREE.CylinderGeometry(0.015, 0.015, 3.8, 6);
+    // Ornate wrought-iron & antique-brass Gothic chapel chandeliers (lit dynamically by the 2-light Chapel Rig)
+    var chBrassMat = new THREE.MeshStandardMaterial({ color: 0xd8b256, metalness: 0.88, roughness: 0.24, envMapIntensity: 1.65 });
+    var chWaxMat = new THREE.MeshStandardMaterial({ color: 0xf7eed8, roughness: 0.55 });
+    var chFlameMat = new THREE.MeshBasicMaterial({ color: 0xfff0c2, toneMapped: false });
+    var chRingGeo = new THREE.TorusGeometry(0.62, 0.032, 8, 20);
+    var chCandleGeo = new THREE.CylinderGeometry(0.022, 0.025, 0.18, 6);
+    var chCupGeo = new THREE.CylinderGeometry(0.045, 0.03, 0.04, 8);
+    var chFlameGeo = new THREE.SphereGeometry(0.028, 6, 6);
+    var chainGeo = new THREE.CylinderGeometry(0.014, 0.014, 3.8, 6);
     function addPendant(px, py, pz, ceilH) {
+      var cg = new THREE.Group();
+      cg.position.set(px, py, pz);
+      var chainH = Math.max(0.4, ceilH - py);
       var chain = new THREE.Mesh(chainGeo, ironMat);
-      chain.scale.y = Math.max(0.2, (ceilH - py) / 3.8);
-      chain.position.set(px, (ceilH + py) / 2, pz);
-      scene.add(chain);
-      var orb = new THREE.Mesh(lanternGeo, lanternMat);
-      orb.position.set(px, py, pz);
-      orb.raycast = function () {};
-      scene.add(orb);
+      chain.scale.y = chainH / 3.8;
+      chain.position.y = chainH / 2;
+      cg.add(chain);
+      // Forged iron coronet ring + central brass finial
+      var ring = new THREE.Mesh(chRingGeo, ironMat);
+      ring.rotation.x = Math.PI / 2;
+      cg.add(ring);
+      var finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), chBrassMat);
+      finial.position.y = -0.14;
+      cg.add(finial);
+      // 3 suspension chains from central stem to outer ring
+      for (var s = 0; s < 3; s++) {
+        var sa = s * Math.PI * 2 / 3;
+        var strut = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.92, 5), ironMat);
+        strut.position.set(Math.cos(sa) * 0.30, 0.34, Math.sin(sa) * 0.30);
+        strut.rotation.z = Math.cos(sa) * 0.68;
+        strut.rotation.x = -Math.sin(sa) * 0.68;
+        cg.add(strut);
+      }
+      // 6 brass candle cups, beeswax candles & glowing flames
+      for (var ci = 0; ci < 6; ci++) {
+        var ca = ci * Math.PI / 3;
+        var cx = Math.cos(ca) * 0.62, cz = Math.sin(ca) * 0.62;
+        var cup = new THREE.Mesh(chCupGeo, chBrassMat);
+        cup.position.set(cx, 0.03, cz);
+        cg.add(cup);
+        var wax = new THREE.Mesh(chCandleGeo, chWaxMat);
+        wax.position.set(cx, 0.13, cz);
+        cg.add(wax);
+        var fl = new THREE.Mesh(chFlameGeo, chFlameMat);
+        fl.scale.set(0.85, 1.85, 0.85);
+        fl.position.set(cx, 0.25, cz);
+        fl.raycast = function () {};
+        cg.add(fl);
+      }
+      // Soft golden atmospheric glow around chandelier
+      var chGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, color: 0xffd280, transparent: true, opacity: 0.42,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      chGlow.position.set(0, 0.18, 0);
+      chGlow.scale.set(2.35, 1.85, 1);
+      chGlow.raycast = function () {};
+      cg.add(chGlow);
+      scene.add(cg);
     }
     var fPendRows = Math.max(2, Math.ceil(frD / 7.5));
     for (var fpi = 0; fpi < fPendRows; fpi++) {
@@ -698,7 +744,7 @@
       if (n <= 3) return { rd: 9.5, backCount: n, leftCount: 0, rightCount: 0 };
       // For larger rooms, balance 2 or 3 on the back wall and split the rest across North & South walls
       var backCount = (n === 14 || n === 8 || n === 6 || n === 4) ? 2 : 3;
-      if (n === 20) backCount = 2; // 9 + 2 + 9 = 20 perfectly symmetrical!
+      if (n === 20 || n === 28) backCount = 2; // symmetrical side walls (9+2+9 or 13+2+13)
       var rem = n - backCount;
       var leftCount = Math.ceil(rem / 2);
       var rightCount = rem - leftCount;
@@ -722,13 +768,26 @@
       var s1 = box(rd, rh, 0.5, stoneMat); s1.position.set(ox, rh / 2, cz - rw / 2); scene.add(s1);
       var s2 = box(rd, rh, 0.5, stoneMat); s2.position.set(ox, rh / 2, cz + rw / 2); scene.add(s2);
 
-      // Stone dado rails & ceiling vault ribs inside active chapels for authentic church realism
-      var dadoBack = box(0.14, 0.16, rw - 0.5, trimStoneMat);
-      dadoBack.position.set(ox + dirX * (rd / 2 - 0.28), 0.72, cz); scene.add(dadoBack);
-      var dadoN = box(rd - 0.5, 0.16, 0.14, trimStoneMat);
-      dadoN.position.set(ox, 0.72, cz - rw / 2 + 0.28); scene.add(dadoN);
-      var dadoS = box(rd - 0.5, 0.16, 0.14, trimStoneMat);
-      dadoS.position.set(ox, 0.72, cz + rw / 2 - 0.28); scene.add(dadoS);
+      // Carved dark-oak wainscoting + stone dado rails + moulded cornice inside chapels
+      var wainBack = box(0.08, 0.68, rw - 0.5, woodMat);
+      wainBack.position.set(ox + dirX * (rd / 2 - 0.26), 0.34, cz); scene.add(wainBack);
+      var wainN = box(rd - 0.5, 0.68, 0.08, woodMat);
+      wainN.position.set(ox, 0.34, cz - rw / 2 + 0.26); scene.add(wainN);
+      var wainS = box(rd - 0.5, 0.68, 0.08, woodMat);
+      wainS.position.set(ox, 0.34, cz + rw / 2 - 0.26); scene.add(wainS);
+
+      var dadoBack = box(0.16, 0.14, rw - 0.5, trimStoneMat);
+      dadoBack.position.set(ox + dirX * (rd / 2 - 0.28), 0.74, cz); scene.add(dadoBack);
+      var dadoN = box(rd - 0.5, 0.14, 0.16, trimStoneMat);
+      dadoN.position.set(ox, 0.74, cz - rw / 2 + 0.28); scene.add(dadoN);
+      var dadoS = box(rd - 0.5, 0.14, 0.16, trimStoneMat);
+      dadoS.position.set(ox, 0.74, cz + rw / 2 - 0.28); scene.add(dadoS);
+
+      // Moulded upper wall cornice framing the vaulted ceiling
+      var cornN = box(rd - 0.5, 0.22, 0.20, trimStoneMat);
+      cornN.position.set(ox, rh - 0.18, cz - rw / 2 + 0.30); scene.add(cornN);
+      var cornS = box(rd - 0.5, 0.22, 0.20, trimStoneMat);
+      cornS.position.set(ox, rh - 0.18, cz + rw / 2 - 0.30); scene.add(cornS);
 
       var ribCount = Math.max(2, Math.floor(rd / 4.2));
       for (var ri = 1; ri <= ribCount; ri++) {
@@ -736,6 +795,10 @@
         var cRib = box(0.28, 0.26, rw - 0.5, ribStoneMat);
         cRib.position.set(rx, rh - 0.15, cz);
         scene.add(cRib);
+        var cBoss = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 1), chBrassMat);
+        cBoss.scale.set(1.1, 0.6, 1.1);
+        cBoss.position.set(rx, rh - 0.28, cz);
+        scene.add(cBoss);
         // Shallow recessed wall pilasters supporting each ceiling rib (never clip painting frames)
         var pilN = box(0.22, rh - 0.3, 0.08, trimStoneMat);
         pilN.position.set(rx, (rh - 0.3) / 2, cz - rw / 2 + 0.24); scene.add(pilN);
@@ -916,7 +979,7 @@
           var fMinZ = -48 - frD + 2.5;
           chapelLightA.position.set(-3.2, 5.4, Math.max(fMinZ, Math.min(-51, pz - 1.5)));
           chapelLightB.position.set(3.2, 5.4, Math.max(fMinZ, Math.min(-51, pz - 5.5)));
-          chapelLightA.intensity = 16; chapelLightB.intensity = 16;
+          chapelLightA.intensity = 14.5; chapelLightB.intensity = 14.5;
         } else if (Math.abs(px) > 6.5) {
           var dir = px < 0 ? -1 : 1;
           var bestR = null, bestD = Infinity;
@@ -930,7 +993,7 @@
             var depth = Math.max(3.5, Math.min(bestR.rd - 2.5, Math.abs(px - bestR.cx)));
             chapelLightA.position.set(bestR.cx + dir * Math.max(2.5, depth - 1.5), 5.0, bestR.cz);
             chapelLightB.position.set(bestR.cx + dir * Math.min(bestR.rd - 2.0, depth + 4.5), 5.0, bestR.cz);
-            chapelLightA.intensity = 16; chapelLightB.intensity = 16;
+            chapelLightA.intensity = 14.5; chapelLightB.intensity = 14.5;
           }
         } else {
           chapelLightA.intensity = 0; chapelLightB.intensity = 0;
