@@ -448,3 +448,42 @@
         try { target.onLoad(e.tex, e.aspect); } catch (err) {}
       }
       return e;
+    },
+    prioritizeSection: function (sectionId) {
+      if (!sectionId || sectionId === 'nave') {
+        targetSection = null;
+      } else {
+        targetSection = sectionId;
+        targetUntil = performance.now() + 12000;
+      }
+      if (started) manage();
+    },
+    manageNow: function () {
+      if (started) manage();
+    },
+    start: function (cam, rend) {
+      camera = cam; renderer = rend; started = true;
+      manage();
+      setInterval(manage, 350);
+    },
+    report: function () {
+      var out = { mobile: MOBILE, active: active, entries: list.length, byState: {}, resident: 0, nearUpgraded: 0, targetSection: targetSection, blankTargets: [], stats: stats };
+      var residentMB = 0;
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        out.byState[e.state] = (out.byState[e.state] || 0) + 1;
+        if (e.state === 'loaded') {
+          out.resident++;
+          if (e.nearTex) out.nearUpgraded++;
+          [e.baseTex, e.nearTex].forEach(function (t) { if (t && t.image) residentMB += t.image.width * t.image.height * 4 * 1.333 / 1e6; });
+        }
+        for (var k = 0; k < e.targets.length; k++) {
+          var tg = e.targets[k];
+          if (!tg.isShown()) out.blankTargets.push({ url: e.url, section: tg.section, state: e.state, dist: Math.round(e.dist * 10) / 10 });
+        }
+      }
+      out.residentMB = Math.round(residentMB);
+      return out;
+    }
+  };
+})();
