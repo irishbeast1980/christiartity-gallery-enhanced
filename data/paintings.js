@@ -1,4 +1,4 @@
-// data/paintings.js — Canonical ChristiARTity Enhanced Gallery Catalog (synced 25 Dec 2026 — 196 artworks)
+// data/paintings.js — Canonical ChristiARTity Enhanced Gallery Catalog (synced 25 Dec 2026 — 196 artworks; Best Sellers chapel Top 16 from live Etsy sales 26 Dec 2026)
 window.GALLERY_DATA = {
   "featuredSection": "festive",
   "sections": [
@@ -47,44 +47,148 @@ window.GALLERY_DATA = {
       "title": "Posters"
     }
   ],
+  "bestSellersSource": "Etsy Open API v3 all-time sales, Digital Art Analytics, 26 Dec 2026 19:50 UK",
   "bestSellers": [
     {
       "rank": 1,
-      "title": "The Annunciation",
-      "slug": "the-annunciation",
-      "sales90d": 4
+      "title": "No Room at the Inn",
+      "slug": "no-room-at-the-inn",
+      "sales": 4
     },
     {
       "rank": 2,
-      "title": "Saint Michael Casting Down Lucifer",
-      "slug": "saint-michael-casting-down-lucifer",
-      "sales90d": 3
+      "title": "The Annunciation",
+      "slug": "the-annunciation",
+      "sales": 4
     },
     {
       "rank": 3,
-      "title": "She Shall Crush Thy Head",
-      "slug": "she-shall-crush-thy-head",
-      "sales90d": 3
+      "title": "The Biblical Family Tree",
+      "slug": "biblical-family-tree",
+      "sales": 3
     },
     {
       "rank": 4,
-      "title": "The Visitation",
-      "slug": "the-visitation",
-      "sales90d": 3
+      "title": "The Last Supper",
+      "slug": "the-last-supper",
+      "sales": 3
     },
     {
       "rank": 5,
-      "title": "The Immaculate Conception",
-      "slug": "immaculate-conception",
-      "sales90d": 2
+      "title": "Saint Michael Casting Down Lucifer",
+      "slug": "saint-michael-casting-down-lucifer",
+      "sales": 3
     },
     {
       "rank": 6,
-      "title": "The Holy Sacrifice",
-      "slug": "the-holy-sacrifice",
-      "sales90d": 2
+      "title": "She Shall Crush Thy Head",
+      "slug": "she-shall-crush-thy-head",
+      "sales": 3
     }
   ],
+  "bestSellerChapel": {
+    "id": "best-sellers",
+    "title": "Best Sellers",
+    "menuLabel": "★ Best Sellers (Top 16)",
+    "items": [
+    {
+      "rank": 1,
+      "title": "No Room at the Inn",
+      "slug": "no-room-at-the-inn",
+      "sales": 4
+    },
+    {
+      "rank": 2,
+      "title": "The Annunciation",
+      "slug": "the-annunciation",
+      "sales": 4
+    },
+    {
+      "rank": 3,
+      "title": "The Biblical Family Tree",
+      "slug": "biblical-family-tree",
+      "sales": 3
+    },
+    {
+      "rank": 4,
+      "title": "The Last Supper",
+      "slug": "the-last-supper",
+      "sales": 3
+    },
+    {
+      "rank": 5,
+      "title": "Saint Michael Casting Down Lucifer",
+      "slug": "saint-michael-casting-down-lucifer",
+      "sales": 3
+    },
+    {
+      "rank": 6,
+      "title": "She Shall Crush Thy Head",
+      "slug": "she-shall-crush-thy-head",
+      "sales": 3
+    },
+    {
+      "rank": 7,
+      "title": "The Visitation",
+      "slug": "the-visitation",
+      "sales": 3
+    },
+    {
+      "rank": 8,
+      "title": "Alone with Him",
+      "slug": "alone-with-him",
+      "sales": 2
+    },
+    {
+      "rank": 9,
+      "title": "The Holy Sacrifice",
+      "slug": "the-holy-sacrifice",
+      "sales": 2
+    },
+    {
+      "rank": 10,
+      "title": "Father Forgive Them",
+      "slug": "father-forgive-them",
+      "sales": 2
+    },
+    {
+      "rank": 11,
+      "title": "Glory to God in the Highest",
+      "slug": "glory-to-god-in-the-highest",
+      "sales": 2
+    },
+    {
+      "rank": 12,
+      "title": "Mount Carmel in Candlelight",
+      "slug": "mount-carmel-in-candlelight",
+      "sales": 2
+    },
+    {
+      "rank": 13,
+      "title": "Our Lady of Guadalupe and St Juan Diego",
+      "slug": "our-lady-of-guadalupe-and-st-juan-diego",
+      "sales": 2
+    },
+    {
+      "rank": 14,
+      "title": "The Immaculate Conception: Our Lady, the New Eve",
+      "slug": "immaculate-conception-new-eve",
+      "sales": 2
+    },
+    {
+      "rank": 15,
+      "title": "The Presentation of the Blessed Virgin Mary",
+      "slug": "presentation-of-the-blessed-virgin-mary",
+      "sales": 2
+    },
+    {
+      "rank": 16,
+      "title": "Golden Nativity Christmas Collage",
+      "slug": "golden-nativity-christmas-collage",
+      "sales": 2
+    }
+    ]
+  },
   "paintings": [
     {
       "slug": "he-hears-every-whisper",

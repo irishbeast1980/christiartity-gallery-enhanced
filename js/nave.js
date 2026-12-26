@@ -84,7 +84,7 @@
     // Porch walls & ceiling
     var pw = box(0.4, 8, 6, stoneMat); pw.position.set(-3.2, 4, 3); scene.add(pw);
     pw = box(0.4, 8, 6, stoneMat); pw.position.set(3.2, 4, 3); scene.add(pw);
-    pw = box(6.8, 8, 0.4, stoneMat); pw.position.set(0, 4, 6.2); scene.add(pw);
+    // Porch outer wall (z=6.2) is now the Best Sellers chapel portal — built in section 5b below.
     var pc = plane(6, 6, stoneMat); pc.rotation.x = Math.PI / 2; pc.position.set(0, 8, 3); scene.add(pc);
 
     // Porch back wall (z=0) with pointed oak entrance door
@@ -938,6 +938,193 @@
       mesh: null
     });
 
+
+    // =========================================================================
+    // 5b. BEST SELLERS CHAPEL — prestige room behind the entrance porch (z > 6.2)
+    //     Reached through a gilded pointed arch in the porch outer wall.
+    // =========================================================================
+    var bsChapel = data.bestSellerChapel || null;
+    var bsItems = bsChapel && bsChapel.items ? bsChapel.items.slice().sort(function (a, b) { return a.rank - b.rank; }) : [];
+    var bsRoom = null;
+    if (bsItems.length) {
+      var bsW = 12.0, bsD = 23.0, bsH = 8.0, bsZ0 = 6.2, bsZ1 = bsZ0 + bsD, bsMidZ = bsZ0 + bsD / 2;
+      var bsHW = bsW / 2;
+      var bsArchHW = 1.7, bsArchSpring = 4.2, bsArchRise = 2.3;
+
+      // Floor, ceiling, walls
+      var bsFloor = plane(bsW, bsD, floorMat);
+      bsFloor.rotation.x = -Math.PI / 2; bsFloor.position.set(0, 0, bsMidZ);
+      bsFloor.userData.isFloor = true; bsFloor.userData.floorSize = [bsW, bsD]; scene.add(bsFloor);
+      floorMeshes.push(bsFloor);
+      var bsCeil = plane(bsW, bsD, stoneMat); bsCeil.rotation.x = Math.PI / 2; bsCeil.position.set(0, bsH, bsMidZ); scene.add(bsCeil);
+      var bsBack = box(bsW + 0.5, bsH, 0.5, stoneMat); bsBack.position.set(0, bsH / 2, bsZ1 + 0.25); scene.add(bsBack);
+      var bsWL = box(0.5, bsH, bsD + 0.5, stoneMat); bsWL.position.set(-bsHW - 0.25, bsH / 2, bsMidZ); scene.add(bsWL);
+      var bsWR = box(0.5, bsH, bsD + 0.5, stoneMat); bsWR.position.set(bsHW + 0.25, bsH / 2, bsMidZ); scene.add(bsWR);
+
+      // Entrance wall (z = 6.2) with a pointed Gothic arch opening onto the porch
+      var bsFrontShape = new THREE.Shape();
+      bsFrontShape.moveTo(-bsHW - 0.25, 0);
+      bsFrontShape.lineTo(-bsArchHW, 0);
+      bsFrontShape.lineTo(-bsArchHW, bsArchSpring);
+      var bsArchPts = pointedArchPts(bsArchHW, bsArchSpring, bsArchRise, 20);
+      for (var bai = 0; bai < bsArchPts.length; bai++) bsFrontShape.lineTo(bsArchPts[bai].u, bsArchPts[bai].y);
+      bsFrontShape.lineTo(bsArchHW, 0);
+      bsFrontShape.lineTo(bsHW + 0.25, 0);
+      bsFrontShape.lineTo(bsHW + 0.25, bsH);
+      bsFrontShape.lineTo(-bsHW - 0.25, bsH);
+      bsFrontShape.closePath();
+      var bsFrontGeo = new THREE.ExtrudeGeometry(bsFrontShape, { depth: 0.4, bevelEnabled: false });
+      var bsFront = new THREE.Mesh(bsFrontGeo, stoneMat);
+      bsFront.position.set(0, 0, bsZ0); scene.add(bsFront);
+      // Above the porch ceiling (porch is 6 wide, ceiling at 8) nothing extra needed.
+
+      // Gilded arch moulding on both faces of the portal + slim gilt jambs
+      var bsGiltMat = new THREE.MeshStandardMaterial({
+        color: 0xe0b955, metalness: 0.9, roughness: 0.22, envMapIntensity: 1.7,
+        emissive: 0x3a2706, emissiveIntensity: 0.35
+      });
+      [bsZ0 - 0.02, bsZ0 + 0.42].forEach(function (gz) {
+        var curve = new THREE.CatmullRomCurve3(pointedArchPts(bsArchHW + 0.12, bsArchSpring, bsArchRise + 0.12, 22).map(function (p) {
+          return new THREE.Vector3(p.u, p.y, gz);
+        }));
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 30, 0.11, 8, false), bsGiltMat));
+        [-1, 1].forEach(function (sd) {
+          var jamb = box(0.2, bsArchSpring, 0.08, bsGiltMat);
+          jamb.position.set(sd * (bsArchHW + 0.12), bsArchSpring / 2, gz + (gz < bsZ0 ? -0.02 : 0.02));
+          scene.add(jamb);
+        });
+      });
+
+      // Wainscoting, dado rails and cornices (shared oak / trim stone materials)
+      var bsWainB = box(bsW - 0.5, 0.68, 0.08, woodMat); bsWainB.position.set(0, 0.34, bsZ1 - 0.26); scene.add(bsWainB);
+      var bsDadoB = box(bsW - 0.5, 0.14, 0.16, trimStoneMat); bsDadoB.position.set(0, 0.74, bsZ1 - 0.28); scene.add(bsDadoB);
+      [-1, 1].forEach(function (sd) {
+        var w = box(0.08, 0.68, bsD - 0.5, woodMat); w.position.set(sd * (bsHW - 0.26), 0.34, bsMidZ); scene.add(w);
+        var d = box(0.16, 0.14, bsD - 0.5, trimStoneMat); d.position.set(sd * (bsHW - 0.28), 0.74, bsMidZ); scene.add(d);
+        var c = box(0.20, 0.22, bsD - 0.5, trimStoneMat); c.position.set(sd * (bsHW - 0.30), bsH - 0.18, bsMidZ); scene.add(c);
+      });
+      // Ceiling ribs with gilded bosses
+      var bsRibN = 5;
+      for (var bri = 1; bri <= bsRibN; bri++) {
+        var brz = bsZ0 + (bsD * bri / (bsRibN + 1));
+        var rb = box(bsW - 0.5, 0.28, 0.28, ribStoneMat); rb.position.set(0, bsH - 0.15, brz); scene.add(rb);
+        var bo = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 1), chBrassMat);
+        bo.scale.set(1.1, 0.6, 1.1); bo.position.set(0, bsH - 0.3, brz); scene.add(bo);
+      }
+      // Two warm brass pendant chandeliers down the centre (lit by the Chapel Rig)
+      addPendant(0, 5.6, bsZ0 + bsD * 0.32, bsH);
+      addPendant(0, 5.6, bsZ0 + bsD * 0.70, bsH);
+
+      // Deep royal crimson carpet runner with gold border down the centre
+      var rc = document.createElement('canvas'); rc.width = 256; rc.height = 1024;
+      var rx2 = rc.getContext('2d');
+      var rg = rx2.createLinearGradient(0, 0, 256, 0);
+      rg.addColorStop(0, '#5a0a16'); rg.addColorStop(0.5, '#7d1022'); rg.addColorStop(1, '#5a0a16');
+      rx2.fillStyle = rg; rx2.fillRect(0, 0, 256, 1024);
+      // subtle woven texture
+      for (var wy = 0; wy < 1024; wy += 4) { rx2.fillStyle = (wy / 4) % 2 ? 'rgba(255,210,190,0.035)' : 'rgba(0,0,0,0.06)'; rx2.fillRect(0, wy, 256, 2); }
+      for (var wx2 = 0; wx2 < 256; wx2 += 4) { rx2.fillStyle = (wx2 / 4) % 2 ? 'rgba(255,220,200,0.03)' : 'rgba(0,0,0,0.05)'; rx2.fillRect(wx2, 0, 2, 1024); }
+      // gold borders
+      rx2.fillStyle = '#c9a24a'; rx2.fillRect(10, 0, 12, 1024);
+      rx2.fillStyle = '#c9a24a'; rx2.fillRect(234, 0, 12, 1024);
+      rx2.fillStyle = '#f1d98a'; rx2.fillRect(14, 0, 3, 1024);
+      rx2.fillStyle = '#f1d98a'; rx2.fillRect(239, 0, 3, 1024);
+      rx2.fillStyle = '#a8842f'; rx2.fillRect(30, 0, 3, 1024);
+      rx2.fillStyle = '#a8842f'; rx2.fillRect(223, 0, 3, 1024);
+      // faint gold diamond lattice in the field
+      rx2.strokeStyle = 'rgba(214,170,80,0.16)'; rx2.lineWidth = 2;
+      for (var dy = -128; dy < 1152; dy += 96) {
+        rx2.beginPath(); rx2.moveTo(128, dy); rx2.lineTo(222, dy + 64); rx2.lineTo(128, dy + 128); rx2.lineTo(34, dy + 64); rx2.closePath(); rx2.stroke();
+      }
+      var carpetTex = new THREE.CanvasTexture(rc);
+      carpetTex.colorSpace = THREE.SRGBColorSpace;
+      carpetTex.wrapS = THREE.ClampToEdgeWrapping; carpetTex.wrapT = THREE.RepeatWrapping;
+      carpetTex.repeat.set(1, 7);
+      carpetTex.anisotropy = Math.min(CG.maxAnisotropy || 4, 8);
+      var carpetMat = new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.95, metalness: 0.0 });
+      var carpetLen = bsD - 1.2;
+      var carpet = new THREE.Mesh(new THREE.PlaneGeometry(2.6, carpetLen), carpetMat);
+      carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.075, bsZ0 + 0.5 + carpetLen / 2);
+      carpet.receiveShadow = true; carpet.userData.keepMaterial = true;
+      carpet.raycast = function () {};
+      scene.add(carpet);
+      // Short cross-runner toward the entrance from the porch side
+      var carpetPorch = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 5.4), carpetMat);
+      carpetPorch.rotation.x = -Math.PI / 2; carpetPorch.position.set(0, 0.075, 3.3);
+      carpetPorch.receiveShadow = true; carpetPorch.userData.keepMaterial = true;
+      carpetPorch.raycast = function () {};
+      scene.add(carpetPorch);
+
+      // Two gilded floor candelabra flanking the #1 / #2 showcase on the end wall
+      function addCandelabra(cxp, czp) {
+        var g = new THREE.Group(); g.position.set(cxp, 0, czp);
+        var base = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.38, 0.10, 16), chBrassMat); base.position.y = 0.05; g.add(base);
+        var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, 1.55, 10), chBrassMat); stem.position.y = 0.85; g.add(stem);
+        var knop = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), chBrassMat); knop.position.y = 1.0; g.add(knop);
+        var arms = [[0, 1.62]];
+        [-0.42, -0.22, 0.22, 0.42].forEach(function (ax) { arms.push([ax, 1.50 - Math.abs(ax) * 0.25]); });
+        arms.forEach(function (a) {
+          if (a[0] !== 0) {
+            var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, Math.abs(a[0]) + 0.05, 6), chBrassMat);
+            arm.rotation.z = Math.PI / 2; arm.position.set(a[0] / 2, a[1] - 0.08, 0); g.add(arm);
+            var riser = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.12, 6), chBrassMat);
+            riser.position.set(a[0], a[1] - 0.04, 0); g.add(riser);
+          }
+          var cup = new THREE.Mesh(chCupGeo, chBrassMat); cup.position.set(a[0], a[1], 0); g.add(cup);
+          var wax = new THREE.Mesh(chCandleGeo, chWaxMat); wax.scale.set(1.3, 1.9, 1.3); wax.position.set(a[0], a[1] + 0.19, 0); g.add(wax);
+          var fl = new THREE.Mesh(chFlameGeo, chFlameMat); fl.scale.set(1.1, 2.3, 1.1); fl.position.set(a[0], a[1] + 0.40, 0); fl.raycast = function () {}; g.add(fl);
+        });
+        var halo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: 0xffcf80, transparent: true, opacity: 0.38,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        halo.position.set(0, 1.95, 0); halo.scale.set(1.9, 1.4, 1); halo.raycast = function () {}; g.add(halo);
+        scene.add(g);
+      }
+      addCandelabra(-4.55, bsZ1 - 1.25);
+      addCandelabra(4.55, bsZ1 - 1.25);
+
+      // Bold gilded BEST SELLERS gateway plaques: porch side (above the arch) and inside above the end wall showcase
+      var bsSignOut = makeGatewaySign('Best Sellers', bsItems.length, false, 4.6, 1.18);
+      bsSignOut.position.set(0, bsArchSpring + bsArchRise + 0.62, bsZ0 - 0.08);
+      bsSignOut.rotation.y = Math.PI;
+      scene.add(bsSignOut);
+      var bsSignIn = makeGatewaySign('Best Sellers', bsItems.length, false, 4.9, 1.22);
+      bsSignIn.position.set(0, 5.55, bsZ1 - 0.10);
+      bsSignIn.rotation.y = Math.PI;
+      scene.add(bsSignIn);
+      var bsGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, color: 0xffd98f, transparent: true, opacity: 0.30,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      bsGlow.position.set(0, 3.2, bsZ0 - 0.6); bsGlow.scale.set(3.4, 4.6, 1); bsGlow.raycast = function () {}; scene.add(bsGlow);
+
+      // Slots: left wall #3..#9 going in, end wall #1 (left) & #2 (right), right wall #10..#16 coming back
+      var bsY = 2.15;
+      var bsLeftX = -bsHW + 0.30, bsRightX = bsHW - 0.30;
+      var bsSideN = 7;
+      var bsSideStart = bsZ0 + 3.0, bsSideEnd = bsZ1 - 3.2;
+      function sideZ(i) { return bsSideStart + (bsSideEnd - bsSideStart) * (i / (bsSideN - 1)); }
+      for (var sli = 0; sli < bsSideN; sli++) {
+        slots.push({ section: 'best-sellers', rank: 3 + sli, x: bsLeftX, y: bsY, z: sideZ(sli), rotY: Math.PI / 2, viewDist: 2.45 });
+      }
+      slots.push({ section: 'best-sellers', rank: 1, x: 2.35, y: bsY + 0.05, z: bsZ1 - 0.30, rotY: Math.PI, viewDist: 2.7 });
+      slots.push({ section: 'best-sellers', rank: 2, x: -2.35, y: bsY + 0.05, z: bsZ1 - 0.30, rotY: Math.PI, viewDist: 2.7 });
+      for (var sri = 0; sri < bsSideN; sri++) {
+        slots.push({ section: 'best-sellers', rank: 10 + sri, x: bsRightX, y: bsY, z: sideZ(bsSideN - 1 - sri), rotY: -Math.PI / 2, viewDist: 2.45 });
+      }
+
+      doors.push({
+        section: 'best-sellers', title: (bsChapel && bsChapel.title) || 'Best Sellers',
+        menuLabel: (bsChapel && bsChapel.menuLabel) || '★ Best Sellers (Top 16)', prestige: true,
+        axis: 'z-positive', comingSoon: false, x: 0, z: bsZ0,
+        inside: { x: 0, z: bsZ0 + 4.2, yaw: Math.PI, pitch: 0 },
+        outside: { x: 0, z: 3.6, yaw: 0, pitch: 0 },
+        mesh: null
+      });
+      bsRoom = { w: bsW, d: bsD, z0: bsZ0, z1: bsZ1 };
+    }
+
     // Initial bounds (extended dynamically by nave-finish.js)
     var bounds = [
       { minX: -2.8, maxX: 2.8, minZ: 0, maxZ: 5.6 },
@@ -975,7 +1162,11 @@
     function update(t, cam) {
       if (cam) {
         var px = cam.position.x, pz = cam.position.z;
-        if (pz < -46.0) {
+        if (bsRoom && pz > bsRoom.z0 - 0.2) {
+          chapelLightA.position.set(0, 4.8, Math.max(bsRoom.z0 + 3.0, Math.min(bsRoom.z1 - 3.0, pz + 1.5)));
+          chapelLightB.position.set(0, 4.8, Math.max(bsRoom.z0 + 3.0, Math.min(bsRoom.z1 - 2.5, pz + 6.0)));
+          chapelLightA.intensity = 15.5; chapelLightB.intensity = 15.5;
+        } else if (pz < -46.0) {
           var fMinZ = -48 - frD + 2.5;
           chapelLightA.position.set(-3.2, 5.4, Math.max(fMinZ, Math.min(-51, pz - 1.5)));
           chapelLightB.position.set(3.2, 5.4, Math.max(fMinZ, Math.min(-51, pz - 5.5)));
@@ -1024,7 +1215,7 @@
 
     return {
       spawn: spawn, bounds: bounds, slots: slots, doors: doors,
-      floors: floorMeshes, sideRooms: sideRoomData,
+      floors: floorMeshes, sideRooms: sideRoomData, bestSellerRoom: bsRoom,
       featuredRoom: { w: frW, d: frD, h: frH },
       entranceDoor: entranceDoor, update: update, setQuality: setQuality
     };

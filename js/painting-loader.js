@@ -290,7 +290,7 @@
   function currentSection() {
     if (!camera) return null;
     var x = camPos.x, z = camPos.z;
-    if (Math.abs(x) > 9.2 || z < -48.2) {
+    if (Math.abs(x) > 9.2 || z < -48.2 || z > 6.3) {
       var doors = (CG._debug && CG._debug.world && CG._debug.world.doors) || [];
       var best = null, bd = Infinity;
       for (var i = 0; i < doors.length; i++) {

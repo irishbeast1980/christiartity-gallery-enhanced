@@ -25,14 +25,23 @@ CG.finishWorld = function (world, scene, data) {
     });
   }
 
+  if (world.bestSellerRoom) {
+    var br = world.bestSellerRoom;
+    // porch passage + Best Sellers chapel interior
+    world.bounds.push({ minX: -2.8, maxX: 2.8, minZ: 5.4, maxZ: br.z0 + 0.6 });
+    world.bounds.push({ minX: -(br.w / 2) + 0.85, maxX: (br.w / 2) - 0.85, minZ: br.z0 + 0.3, maxZ: br.z1 - 0.85 });
+  }
+
   world.doors.forEach(function (door) {
     var isBack = door.x === 0 && door.z === -48;
+    var isBest = door.axis === 'z-positive';
     var w = isBack ? 6 : 3.2, h = isBack ? 10 : 6.5;
+    if (isBest) { w = 3.4; h = 6.6; }
     var geo = new THREE.PlaneGeometry(w, h);
     var mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
     var mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(door.x, h / 2, door.z);
-    if (!isBack) mesh.rotation.y = Math.PI / 2;
+    if (!isBack && !isBest) mesh.rotation.y = Math.PI / 2;
     mesh.userData.door = door;
     mesh.renderOrder = 999;
     scene.add(mesh);

@@ -26,7 +26,23 @@ var camera=new THREE.PerspectiveCamera(innerWidth<innerHeight?74:68,innerWidth/i
 var world=CG.buildWorld(scene,GALLERY_DATA);
 if(CG.applyEnvironment)CG.applyEnvironment(renderer,scene);
 CG.finishWorld(world,scene,GALLERY_DATA);
-var meshes=CG.hangPaintings(scene,GALLERY_DATA.paintings,world.slots);
+// Best Sellers chapel: showcase copies of the Top 16 (same clean image, price and Etsy link; originals stay in their chapels)
+var hangPaintingsList=GALLERY_DATA.paintings;
+if(GALLERY_DATA.bestSellerChapel&&Array.isArray(GALLERY_DATA.bestSellerChapel.items)){
+  hangPaintingsList=GALLERY_DATA.paintings.slice();
+  GALLERY_DATA.bestSellerChapel.items.forEach(function(b){
+    var src=GALLERY_DATA.paintings.find(function(p){return p.slug===b.slug;});
+    if(!src){console.warn('Best Sellers: missing painting '+b.slug);return;}
+    var copy={};
+    for(var k in src)copy[k]=src[k];
+    copy.section='best-sellers';
+    copy.originalSection=src.section;
+    copy.bestSellerRank=b.rank;
+    copy.plaqueText='#'+b.rank+'  '+src.title;
+    hangPaintingsList.push(copy);
+  });
+}
+var meshes=CG.hangPaintings(scene,hangPaintingsList,world.slots);
 if(CG.artLoader)CG.artLoader.start(camera,renderer);
 var doorMeshes=world.doors.map(function(d){return d.mesh;});
 var floorMeshes=world.floors||[];
@@ -92,13 +108,13 @@ if(chapelList&&chapelBtn&&chapelDrawer){
     if(CG.artLoader&&CG.artLoader.prioritizeSection)CG.artLoader.prioritizeSection('nave');
     controls.walkTo({x:0,z:-4,yaw:0,pitch:0});
   });
-  chapelList.appendChild(naveBtn);
-
-  world.doors.forEach(function(d){
+  var menuDoors=world.doors.slice().sort(function(a,b){return (b.prestige?1:0)-(a.prestige?1:0);});
+  menuDoors.forEach(function(d){
     var item=document.createElement('button');
     item.type='button';
-    item.className='chapel-item';
-    item.textContent=d.title||d.section;
+    item.className='chapel-item'+(d.prestige?' chapel-item-prestige':'');
+    item.textContent=d.menuLabel||d.title||d.section;
+    if(d.prestige)item.setAttribute('data-section',d.section);
     item.addEventListener('click',function(){
       setChapelDrawer(false);
       if(CG.ui.isOpen())CG.ui.closePopup();
@@ -110,7 +126,9 @@ if(chapelList&&chapelBtn&&chapelDrawer){
       controls.walkTo(d.inside);
     });
     chapelList.appendChild(item);
+    if(d.prestige)chapelList.appendChild(naveBtn);
   });
+  if(naveBtn.parentNode!==chapelList)chapelList.appendChild(naveBtn);
 
   chapelBtn.addEventListener('click',function(){
     setChapelDrawer(chapelDrawer.hidden);
@@ -162,7 +180,7 @@ function walkToDoorHit(x,y){
     if(door){
       var cp=controls.getPosition();
       var isBack=door.inside.z<-48;
-      var onInside=isBack?cp.z<-48:Math.abs(cp.x)>9;
+      var onInside=door.axis==='z-positive'?cp.z>door.z:(isBack?cp.z<-48:Math.abs(cp.x)>9);
       var target=onInside?door.outside:door.inside;
       if(CG.artLoader&&CG.artLoader.prioritizeSection)CG.artLoader.prioritizeSection(onInside?'nave':door.section);
       showFloorMarker(target.x,target.z);
@@ -285,7 +303,7 @@ function animate(time){
   }
   var cp=controls.getPosition();
   var label='Nave';
-  if(Math.abs(cp.x)>9.2||cp.z<-48.2){
+  if(Math.abs(cp.x)>9.2||cp.z<-48.2||cp.z>6.3){
     var best=null,bestD=Infinity;
     world.doors.forEach(function(d){
       var dx=cp.x-d.inside.x,dz=cp.z-d.inside.z,dist=dx*dx+dz*dz;

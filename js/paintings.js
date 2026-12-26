@@ -122,7 +122,8 @@ CG.hangPaintings = function (scene, paintings, slots) {
     // Readable brass museum plaque underneath
     var plaque = null;
     if (CG.textures && (CG.textures.makePaintingPlaque || CG.textures.makeLabel)) {
-      var pTex = CG.textures.makePaintingPlaque ? CG.textures.makePaintingPlaque(painting.title) : CG.textures.makeLabel(painting.title);
+      var plaqueText = painting.plaqueText || painting.title;
+      var pTex = CG.textures.makePaintingPlaque ? CG.textures.makePaintingPlaque(plaqueText) : CG.textures.makeLabel(plaqueText);
       plaque = new THREE.Mesh(
         new THREE.PlaneGeometry(1.48, 0.26),
         new THREE.MeshStandardMaterial({
@@ -193,6 +194,16 @@ CG.hangPaintings = function (scene, paintings, slots) {
   Object.keys(slotsBySection).forEach(function (sec) {
     var secSlots = slotsBySection[sec];
     var secPaintings = bySection[sec] || [];
+    if (secSlots.length && secSlots[0].rank && secPaintings.length && secPaintings[0].bestSellerRank) {
+      // Ranked chapel (Best Sellers): hang each painting on the slot carrying its rank
+      var bySlotRank = {};
+      secSlots.forEach(function (sl) { bySlotRank[sl.rank] = sl; });
+      secPaintings.forEach(function (bp) {
+        if (bySlotRank[bp.bestSellerRank]) buildSlot(bySlotRank[bp.bestSellerRank], bp);
+        else console.warn('CG.hangPaintings: no ranked slot for #' + bp.bestSellerRank);
+      });
+      return;
+    }
     if (secPaintings.length > secSlots.length) {
       console.warn('CG.hangPaintings: extra paintings in section "' + sec + '" skipped (' + (secPaintings.length - secSlots.length) + ')');
     }

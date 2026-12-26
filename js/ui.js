@@ -41,6 +41,7 @@
 
   function lookupSectionTitle(sectionId) {
     if (!sectionId) return '';
+    if (sectionId === 'best-sellers') return 'Best Sellers';
     if (window.GALLERY_DATA && Array.isArray(window.GALLERY_DATA.sections)) {
       for (var i = 0; i < window.GALLERY_DATA.sections.length; i++) {
         if (window.GALLERY_DATA.sections[i].id === sectionId) {
