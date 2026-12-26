@@ -125,37 +125,48 @@ CG.finishWorld = function (world, scene, data) {
 
     if (painting && painting.viewImage) {
       (function (p, px, py, vp) {
-        loader.load(p.viewImage, function (tex) {
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = CG.maxAnisotropy || 16;
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.generateMipmaps = true;
-          var img = tex.image;
-          var aspect = img && img.width && img.height ? img.width / img.height : 512 / 700;
+        var bsPlaceholder = new THREE.MeshStandardMaterial({ color: 0x262018, roughness: 0.65 });
+        var cm = new THREE.Mesh(new THREE.PlaneGeometry(cw, ch), bsPlaceholder);
+        cm.position.set(px, py, -47.48);
+        cm.userData.painting = p;
+        cm.userData.view = vp;
+        scene.add(cm);
+        world.bestSellerMeshes.push(cm);
+        var bsMat = null;
+        CG.artLoader.request(p.viewImage, {
+          anchor: cm,
+          section: 'nave',
+          bestSeller: true,
+          isShown: function () { return !!(cm.material && cm.material.map); },
+          onLoad: function (tex, aspect) {
+          var aspect = aspect || 512 / 700;
           var pw, ph;
           if (aspect >= cw / ch) {
             pw = cw; ph = cw / aspect;
           } else {
             ph = ch; pw = ch * aspect;
           }
-          var mat = new THREE.MeshStandardMaterial({
-            map: tex,
-            bumpMap: canvasBump,
-            bumpScale: 0.0028,
-            roughness: 0.64,
-            metalness: 0.0,
-            envMapIntensity: 0.35,
-            emissiveMap: tex,
-            emissive: 0xffffff,
-            emissiveIntensity: 0.48
-          });
-          var cm = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
-          cm.position.set(px, py, -47.48);
-          cm.userData.painting = p;
-          cm.userData.view = vp;
-          scene.add(cm);
-          world.bestSellerMeshes.push(cm);
+          if (bsMat) {
+            bsMat.map = tex;
+            bsMat.emissiveMap = tex;
+            bsMat.needsUpdate = true;
+          } else {
+            bsMat = new THREE.MeshStandardMaterial({
+              map: tex,
+              bumpMap: canvasBump,
+              bumpScale: 0.0028,
+              roughness: 0.64,
+              metalness: 0.0,
+              envMapIntensity: 0.35,
+              emissiveMap: tex,
+              emissive: 0xffffff,
+              emissiveIntensity: 0.48
+            });
+          }
+          cm.material = bsMat;
+          cm.scale.set(pw / cw, ph / ch, 1);
+          },
+          onEvict: function () { cm.material = bsPlaceholder; }
         });
       })(painting, x, y, viewPose);
     }

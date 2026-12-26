@@ -27,6 +27,7 @@ var world=CG.buildWorld(scene,GALLERY_DATA);
 if(CG.applyEnvironment)CG.applyEnvironment(renderer,scene);
 CG.finishWorld(world,scene,GALLERY_DATA);
 var meshes=CG.hangPaintings(scene,GALLERY_DATA.paintings,world.slots);
+if(CG.artLoader)CG.artLoader.start(camera,renderer);
 var doorMeshes=world.doors.map(function(d){return d.mesh;});
 var floorMeshes=world.floors||[];
 var fx=CG.fx?CG.fx.init(renderer,scene,camera):null;
@@ -55,7 +56,7 @@ function allMeshes(){
 }
 
 var controls=CG.createControls(camera,renderer.domElement,world.bounds,{onTap:onTap,onDoubleTap:onDoubleTap});
-CG._debug={controls:controls,world:world,camera:camera,scene:scene,openPopup:CG.ui.openPopup,closePopup:CG.ui.closePopup};
+CG._debug={controls:controls,world:world,camera:camera,scene:scene,openPopup:CG.ui.openPopup,closePopup:CG.ui.closePopup,renderer:renderer};
 controls.setPose(world.spawn.x,world.spawn.z,world.spawn.yaw,0);
 controls.setEnabled(false);
 

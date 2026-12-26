@@ -148,14 +148,13 @@ CG.hangPaintings = function (scene, paintings, slots) {
     }
     applySize(W, curH);
 
-    loader.load(painting.viewImage, function (tex) {
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = CG.maxAnisotropy || 16;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = true;
-      var img = tex.image;
-      var ratio = (img && img.naturalWidth && img.naturalHeight) ? (img.naturalWidth / img.naturalHeight) : DEFAULT_RATIO;
+    var artMat = null;
+    CG.artLoader.request(painting.viewImage, {
+      anchor: plane,
+      section: painting.section,
+      isShown: function () { return !!(plane.material && plane.material.map); },
+      onLoad: function (tex, aspect) {
+      var ratio = aspect || DEFAULT_RATIO;
       var pw = H * ratio;
       var ph = H;
       if (pw > MAX_W) {
@@ -163,17 +162,29 @@ CG.hangPaintings = function (scene, paintings, slots) {
         ph = MAX_W / ratio;
       }
       applySize(pw, ph);
-      plane.material = new THREE.MeshStandardMaterial({
-        map: tex,
-        bumpMap: canvasBump,
-        bumpScale: 0.0028,
-        roughness: 0.58,
-        metalness: 0.0,
-        envMapIntensity: 0.42,
-        emissiveMap: tex,
-        emissive: new THREE.Color(0xffffff),
-        emissiveIntensity: 0.45
-      });
+      if (artMat) {
+        artMat.map = tex;
+        artMat.emissiveMap = tex;
+        artMat.needsUpdate = true;
+      } else {
+        artMat = new THREE.MeshStandardMaterial({
+          map: tex,
+          bumpMap: canvasBump,
+          bumpScale: 0.0028,
+          roughness: 0.58,
+          metalness: 0.0,
+          envMapIntensity: 0.42,
+          emissiveMap: tex,
+          emissive: new THREE.Color(0xffffff),
+          emissiveIntensity: 0.45
+        });
+      }
+      plane.material = artMat;
+      },
+      onEvict: function () {
+        // Far chapel released from GPU memory: show the dark canvas placeholder until reloaded
+        plane.material = placeholder;
+      }
     });
 
     scene.add(g);
