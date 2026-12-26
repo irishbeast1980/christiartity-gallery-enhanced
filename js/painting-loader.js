@@ -1,31 +1,34 @@
-// js/painting-loader.js — Mobile-proof painting texture streaming
+// js/painting-loader.js — Mobile-proof painting texture streaming with strict LRU VRAM budget
 // Prioritised, concurrency-limited image queue with retries; on phones/tablets wall textures are
-// decoded already-downscaled (createImageBitmap resize) and decoded images are released after GPU
-// upload; far-away chapels are evicted (LRU by distance) and reloaded as the visitor approaches,
-// while the chapel the visitor stands in is always kept resident.
+// decoded downscaled (512px) and strict LRU eviction disposes faraway chapels before loading new
+// ones so total GPU VRAM stays well under 100 MB on real Android/iOS phones.
 (function () {
   'use strict';
   var CG = window.CG = window.CG || {};
 
-  var ua = navigator.userAgent || '';
-  var coarse = false;
-  try { coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
-  var touchSmall = (navigator.maxTouchPoints || 0) > 0 && Math.min(screen.width || 9999, screen.height || 9999) <= 1024;
-  var MOBILE = /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1) || (coarse && touchSmall);
-  try {
-    var q = new URLSearchParams(location.search).get('mobile');
-    if (q === '1') MOBILE = true; else if (q === '0') MOBILE = false;
-  } catch (e) {}
+  var MOBILE = (typeof CG.isMobile === 'boolean') ? CG.isMobile : (function () {
+    var ua = navigator.userAgent || '';
+    var coarse = false;
+    try { coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    var touchSmall = (navigator.maxTouchPoints || 0) > 0 && Math.min(screen.width || 9999, screen.height || 9999) <= 1024;
+    var m = /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1) || (coarse && touchSmall);
+    try {
+      var q = new URLSearchParams(location.search).get('mobile');
+      if (q === '1') m = true; else if (q === '0') m = false;
+    } catch (e) {}
+    return m;
+  })();
+  CG.isMobile = MOBILE;
 
   var CFG = MOBILE ? {
     concurrency: 4,
-    wallSide: 512,        // max side of wall textures on phones; small enough that ALL paintings stay resident
-    nearSide: 1024,       // paintings within nearDist get a sharper copy
-    nearDist: 6.5,
-    nearMax: 6,
-    budget: 100000,       // no eviction on mobile: every wall keeps its painting (512px tier keeps VRAM low)
-    keepDist: 24,         // never evict paintings closer than this to the camera
-    evictDelay: 2500
+    wallSide: 512,        // crisp 512px wall textures on phones (~0.8 MB each)
+    nearSide: 1024,       // only the 2-3 paintings directly in front of the camera upgrade to 1024px
+    nearDist: 5.5,
+    nearMax: 3,
+    budget: 44,           // strict LRU resident cap: fits largest chapel (35) + nave best-sellers (~36 MB)
+    keepDist: 16,         // protect nearby paintings in current view
+    evictDelay: 1000
   } : {
     concurrency: 6,
     wallSide: 0, nearSide: 0, nearDist: 0, nearMax: 0,
@@ -40,6 +43,8 @@
   var camera = null;
   var renderer = null;
   var started = false;
+  var targetSection = null;
+  var targetUntil = 0;
   var camPos = new THREE.Vector3();
   var tmp = new THREE.Vector3();
   var stats = { requests: 0, loaded: 0, failed: 0, retries: 0, evicted: 0, reloaded: 0, upgraded: 0, maxActive: 0 };
@@ -47,7 +52,7 @@
   function Entry(url) {
     this.url = url;
     this.targets = [];
-    this.state = 'idle';   // idle | queued | loading | loaded | failed
+    this.state = 'idle';   // idle | queued | loading | loaded | retry | failed
     this.attempts = 0;
     this.tex = null;       // currently displayed texture
     this.baseTex = null;   // wall-tier texture
@@ -57,6 +62,10 @@
     this.everLoaded = false;
     this.lastVisible = 0;
     this.nearState = 'none';
+    this.inCurrent = false;
+    this.inTarget = false;
+    this.protected = false;
+    this.priority = Infinity;
   }
 
   function getEntry(url) {
@@ -67,7 +76,7 @@
 
   function prepTex(tex) {
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = Math.min(CG.maxAnisotropy || 8, MOBILE ? 8 : 16);
+    tex.anisotropy = Math.min(CG.maxAnisotropy || 8, MOBILE ? 4 : 16);
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = true;
@@ -104,8 +113,7 @@
   }
 
   // Decode -> always returns a canvas source {source, width, height, aspect, bitmap:false}.
-  // Canvas sources upload exactly like <img> sources (same flipY), so paintings are never upside down.
-  // On mobile the canvas is downscaled (stepped halving for a crisp result).
+  // Canvas sources upload with standard flipY so paintings are never upside down.
   function decode(blob, maxSide) {
     if (window.createImageBitmap) {
       return createImageBitmap(blob).then(function (bmp) {
@@ -124,7 +132,6 @@
     var s = maxSide ? Math.min(1, maxSide / Math.max(w, h)) : 1;
     var tw = Math.max(1, Math.round(w * s)), th = Math.max(1, Math.round(h * s));
     var cur = src, cw = w, ch = h;
-    // stepped halving downscale for sharpness
     while (cw / 2 >= tw && ch / 2 >= th) {
       var half = document.createElement('canvas');
       half.width = Math.round(cw / 2); half.height = Math.round(ch / 2);
@@ -154,11 +161,6 @@
     var tex = dec.bitmap ? new THREE.Texture(dec.source) : (dec.source instanceof HTMLCanvasElement ? new THREE.CanvasTexture(dec.source) : new THREE.Texture(dec.source));
     tex.flipY = true;
     return prepTex(tex);
-  }
-
-  function releaseDecoded(tex) {
-    // Free CPU-side decoded pixels after upload; GPU copy stays. Only safe for ImageBitmap sources,
-    // which we simply leave (small). HTMLImageElements keep their decoded data; nothing to do safely.
   }
 
   function applyToTargets(e, tex) {
@@ -231,12 +233,11 @@
       if (e.attempts <= RETRY_DELAYS.length) {
         stats.retries++;
         e.state = 'retry';
-        setTimeout(function () { e.state = 'queued'; pump(); }, RETRY_DELAYS[e.attempts - 1]);
+        setTimeout(function () { if (e.state === 'retry') { e.state = 'queued'; pump(); } }, RETRY_DELAYS[e.attempts - 1]);
       } else {
         e.state = 'failed';
         stats.failed++;
         console.warn('Painting failed to load after retries:', e.url, err && err.message);
-        // keep trying slowly in the background
         setTimeout(function () { if (e.state === 'failed') { e.attempts = 2; e.state = 'queued'; pump(); } }, 30000);
       }
       pump();
@@ -250,7 +251,7 @@
       return decode(blob, CFG.nearSide);
     }).then(function (dec) {
       active--;
-      if (e.state === 'loaded' && e.dist <= CFG.nearDist * 1.6) {
+      if (e.state === 'loaded' && e.dist <= CFG.nearDist * 1.5 && (e.inCurrent || e.inTarget || e.dist <= CFG.nearDist)) {
         var tex = makeTexture(dec);
         e.nearTex = tex;
         e.nearState = 'loaded';
@@ -303,13 +304,16 @@
     return 'nave';
   }
 
-  function updateDistances() {
+  function updateDistances(now) {
     if (camera) camera.getWorldPosition(camPos);
     var sec = currentSection();
     var inChapel = sec && sec !== 'nave';
+    if (targetSection && (sec === targetSection || now > targetUntil)) {
+      targetSection = null;
+    }
     for (var i = 0; i < list.length; i++) {
       var e = list[i];
-      var d = Infinity, inCurrent = false, inNave = false;
+      var d = Infinity, inCurrent = false, inTarget = false, inNave = false;
       for (var k = 0; k < e.targets.length; k++) {
         var t = e.targets[k];
         if (!t.anchor) continue;
@@ -317,68 +321,119 @@
         var dd = tmp.distanceTo(camPos);
         if (dd < d) d = dd;
         if (inChapel && t.section === sec) inCurrent = true;
+        if (targetSection && t.section === targetSection) inTarget = true;
         if (t.section === 'nave' || t.bestSeller) inNave = true;
       }
       e.dist = d;
       e.inCurrent = inCurrent;
-      // Priority: current chapel first, then the nave / best-seller wall when in the nave, then nearest
+      e.inTarget = inTarget;
       var p = d;
-      if (inCurrent) p -= 1000;
-      else if (sec === 'nave' && inNave) p -= 500;
-      else if (sec === 'nave' && d < 30) p -= 100; // chapel paintings glimpsed through the nave archways
+      if (inTarget) p -= 2500;
+      else if (inCurrent) p -= 2000;
+      else if (sec === 'nave' && !targetSection && inNave) p -= 500;
+      else if (sec === 'nave' && !targetSection && d < 24) p -= 100;
       e.priority = p;
-      e.protected = inCurrent || d < CFG.keepDist || (sec === 'nave' && inNave);
+      if (MOBILE) {
+        if (targetSection) {
+          // While heading to a specific chapel, protect ONLY that target chapel (and current chapel if already inside)
+          e.protected = inTarget;
+        } else if (inChapel) {
+          // Inside a chapel, protect the entire chapel + very nearby doorway views
+          e.protected = inCurrent || d < 10;
+        } else {
+          // In the nave, protect best-sellers + nearby paintings
+          e.protected = inNave || d < CFG.keepDist;
+        }
+      } else {
+        e.protected = inTarget || inCurrent || d < CFG.keepDist || (sec === 'nave' && inNave);
+      }
     }
   }
 
   function manage() {
     if (!started) return;
-    updateDistances();
     var now = performance.now();
-
-    // Queue idle entries. Never-loaded paintings are always wanted (streamed in priority order).
-    // Evicted paintings are only re-queued when protected (current chapel / near camera / nave wall)
-    // or when the resident budget has spare room, so far chapels don't thrash load/evict.
-    var residentNow = 0;
-    for (var q0 = 0; q0 < list.length; q0++) if (list[q0].state === 'loaded') residentNow++;
-    var spare = MOBILE ? Math.max(0, (CFG.budget - 6) - residentNow) : Infinity;
-    var idleEvicted = [];
-    for (var i = 0; i < list.length; i++) {
-      var e = list[i];
-      if (e.state !== 'idle') continue;
-      if (!MOBILE || !e.everLoaded || e.protected) e.state = 'queued';
-      else idleEvicted.push(e);
-    }
-    idleEvicted.sort(function (a, b) { return a.dist - b.dist; });
-    for (var ie = 0; ie < idleEvicted.length && ie < spare; ie++) idleEvicted[ie].state = 'queued';
+    updateDistances(now);
 
     if (MOBILE) {
-      // Near-tier upgrades for the closest few paintings
-      var near = list.filter(function (e) { return e.state === 'loaded' && e.dist <= CFG.nearDist; })
+      // 1. Immediately un-queue distant paintings so target/current chapel gets 100% of concurrency slots
+      for (var u = 0; u < list.length; u++) {
+        var eu = list[u];
+        if (eu.state === 'queued' && !eu.protected) eu.state = 'idle';
+      }
+
+      // 2. Count how many protected paintings still need to be loaded, and proactively evict far chapels
+      // BEFORE uploading new textures so mobile GPU VRAM never spikes past budget.
+      var wantedProtected = 0;
+      var resident = [];
+      for (var r0 = 0; r0 < list.length; r0++) {
+        var er = list[r0];
+        if (er.state === 'loaded') resident.push(er);
+        else if (er.protected && (er.state === 'idle' || er.state === 'queued' || er.state === 'loading')) wantedProtected++;
+      }
+
+      var projected = resident.length + wantedProtected;
+      if (projected > CFG.budget) {
+        var forceEvict = !!targetSection || resident.length > CFG.budget;
+        var candidates = resident.filter(function (e) {
+          return !e.protected && (forceEvict || (now - e.lastVisible) > CFG.evictDelay);
+        }).sort(function (a, b) { return b.dist - a.dist; });
+        var excess = projected - CFG.budget;
+        for (var c = 0; c < candidates.length && excess > 0; c++, excess--) evict(candidates[c]);
+      }
+
+      // 3. Queue all protected paintings immediately, then fill any remaining budget headroom with nearest idle paintings
+      var activeAndResident = 0;
+      for (var q0 = 0; q0 < list.length; q0++) {
+        var st = list[q0].state;
+        if (st === 'loaded' || st === 'loading' || st === 'queued') activeAndResident++;
+      }
+      var idleUnprotected = [];
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        if (e.state !== 'idle') continue;
+        if (e.protected) {
+          e.state = 'queued';
+          activeAndResident++;
+        } else {
+          idleUnprotected.push(e);
+        }
+      }
+      // Only preload spare nearby paintings when NOT actively switching to a target chapel
+      if (!targetSection) {
+        var spare = Math.max(0, CFG.budget - activeAndResident);
+        if (spare > 0 && idleUnprotected.length > 0) {
+          idleUnprotected.sort(function (a, b) { return a.priority - b.priority; });
+          for (var ie = 0; ie < idleUnprotected.length && ie < spare; ie++) {
+            idleUnprotected[ie].state = 'queued';
+          }
+        }
+      }
+
+      // 4. Near-tier 1024px upgrades for only the closest 2-3 paintings right in front of the camera
+      var near = list.filter(function (e) { return e.state === 'loaded' && e.dist <= CFG.nearDist && (e.inCurrent || !targetSection); })
         .sort(function (a, b) { return a.dist - b.dist; }).slice(0, CFG.nearMax);
       var nearSet = new Set(near);
       for (var j = 0; j < list.length; j++) {
         var n = list[j];
         if (nearSet.has(n)) {
           if (n.nearState === 'none') n.nearState = 'queued';
-        } else if (n.dist > CFG.nearDist * 1.8 || n.nearState === 'queued') {
+        } else {
           if (n.nearState === 'queued') n.nearState = 'none';
-          if (n.nearTex && n.dist > CFG.nearDist * 1.8) dropNear(n);
+          if (n.nearTex) dropNear(n);
         }
       }
 
-      // LRU eviction of far chapels beyond the budget
-      var resident = list.filter(function (e) { return e.state === 'loaded'; });
-      if (resident.length > CFG.budget) {
-        var candidates = resident.filter(function (e) { return !e.protected && (now - e.lastVisible) > CFG.evictDelay; })
-          .sort(function (a, b) { return b.dist - a.dist; });
-        var excess = resident.length - CFG.budget;
-        for (var c = 0; c < candidates.length && excess > 0; c++, excess--) evict(candidates[c]);
-      }
       for (var r = 0; r < list.length; r++) {
         if (list[r].protected && list[r].state === 'loaded') list[r].lastVisible = now;
       }
+    } else {
+      // Desktop: queue all idle entries in priority order, no eviction
+      for (var di = 0; di < list.length; di++) {
+        if (list[di].state === 'idle') list[di].state = 'queued';
+      }
     }
+
     pump();
   }
 
@@ -386,7 +441,6 @@
     mobile: MOBILE,
     config: CFG,
     stats: stats,
-    // Register a mesh that should display url. target: {anchor, section, bestSeller, onLoad(tex, aspect), onEvict()}
     request: function (url, target) {
       var e = getEntry(url);
       e.targets.push(target);
@@ -394,30 +448,3 @@
         try { target.onLoad(e.tex, e.aspect); } catch (err) {}
       }
       return e;
-    },
-    start: function (cam, rend) {
-      camera = cam; renderer = rend; started = true;
-      manage();
-      setInterval(manage, 350);
-    },
-    // Debug / verification helpers
-    report: function () {
-      var out = { mobile: MOBILE, active: active, entries: list.length, byState: {}, resident: 0, blankTargets: [], stats: stats };
-      var residentMB = 0;
-      for (var i = 0; i < list.length; i++) {
-        var e = list[i];
-        out.byState[e.state] = (out.byState[e.state] || 0) + 1;
-        if (e.state === 'loaded') {
-          out.resident++;
-          [e.baseTex, e.nearTex].forEach(function (t) { if (t && t.image) residentMB += t.image.width * t.image.height * 4 * 1.333 / 1e6; });
-        }
-        for (var k = 0; k < e.targets.length; k++) {
-          var tg = e.targets[k];
-          if (!tg.isShown()) out.blankTargets.push({ url: e.url, section: tg.section, state: e.state, dist: Math.round(e.dist * 10) / 10 });
-        }
-      }
-      out.residentMB = Math.round(residentMB);
-      return out;
-    }
-  };
-})();

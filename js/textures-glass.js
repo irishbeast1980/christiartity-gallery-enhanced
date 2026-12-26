@@ -338,11 +338,18 @@
     return toTex(cv);
   }
 
+  var _mobileGlassCache = {};
   CG.textures.makeGlass = function (seed) {
+    if (window.CG && CG.isMobile) {
+      var key = ((seed || 0) % 4 + 4) % 4;
+      if (!_mobileGlassCache[key]) _mobileGlassCache[key] = buildGothicWindow(256, 512, 2, key, false);
+      return _mobileGlassCache[key];
+    }
     return buildGothicWindow(512, 1024, 2, seed || 0, false);
   };
 
   CG.textures.makeGreatWindow = function () {
+    if (window.CG && CG.isMobile) return buildGothicWindow(512, 1024, 5, 42, true);
     return buildGothicWindow(1024, 2048, 5, 42, true);
   };
 })();

@@ -11,6 +11,16 @@
     ctx.arc(Math.random()*w,Math.random()*h,r,0,6.283);ctx.fill();}}
 
   window.CG=window.CG||{};
+  (function(){
+    var ua=navigator.userAgent||'';
+    var coarse=false;
+    try{coarse=window.matchMedia&&window.matchMedia('(pointer: coarse)').matches;}catch(e){}
+    var touchSmall=(navigator.maxTouchPoints||0)>0&&Math.min(screen.width||9999,screen.height||9999)<=1024;
+    var m=/Android|iPhone|iPad|iPod|Mobile|Silk/i.test(ua)||(/Macintosh/i.test(ua)&&(navigator.maxTouchPoints||0)>1)||(coarse&&touchSmall);
+    try{var q=new URLSearchParams(location.search).get('mobile');if(q==='1')m=true;else if(q==='0')m=false;}catch(e){}
+    CG.isMobile=m;
+  })();
+  var _glowCache=null,_moteCache=null;
   CG.textures={
     makeStone:function(){
       var c=cv(512,512),x=c.getContext('2d');
@@ -142,7 +152,10 @@
       return t;
     },
     makePaintingPlaque:function(title){
-      var c=cv(640,112),x=c.getContext('2d');
+      var mob=!!CG.isMobile;
+      var pw=mob?320:640, ph=mob?56:112, sc=mob?0.5:1;
+      var c=cv(pw,ph),x=c.getContext('2d');
+      x.scale(sc,sc);
       x.fillStyle='#100e0c';x.fillRect(0,0,640,112);
       x.strokeStyle='#e2bd5e';x.lineWidth=4;x.strokeRect(5,5,630,102);
       x.strokeStyle='#8c6c28';x.lineWidth=1.5;x.strokeRect(11,11,618,90);
@@ -151,24 +164,28 @@
       while(x.measureText(title).width>580&&fs>16){fs-=1;x.font='600 '+fs+'px Georgia,serif';}
       x.fillStyle='#fff1c9';x.textAlign='center';x.textBaseline='middle';
       x.fillText(title,320,57);
-      var t=new T.CanvasTexture(c);t.colorSpace=srgb;t.anisotropy=aniso();
-      t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;
+      var t=new T.CanvasTexture(c);t.colorSpace=srgb;t.anisotropy=mob?2:aniso();
+      t.minFilter=mob?T.LinearFilter:T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=!mob;
       return t;
     },
     makeGlow:function(){
+      if(_glowCache)return _glowCache;
       var c=cv(128,128),x=c.getContext('2d');
       var g=x.createRadialGradient(64,64,0,64,64,64);
       g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.3)');
       g.addColorStop(1,'rgba(255,255,255,0)');
       x.fillStyle=g;x.fillRect(0,0,128,128);
-      return tex(c);
+      _glowCache=tex(c);
+      return _glowCache;
     },
     makeMote:function(){
+      if(_moteCache)return _moteCache;
       var c=cv(32,32),x=c.getContext('2d');
       var g=x.createRadialGradient(16,16,0,16,16,16);
       g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');
       x.fillStyle=g;x.fillRect(0,0,32,32);
-      return tex(c);
+      _moteCache=tex(c);
+      return _moteCache;
     }
   };
 })();

@@ -158,6 +158,23 @@
       envMapIntensity: 1.60
     });
 
+    // Scale UVs on per-mesh geometry so every floor/wall/oak panel shares ONE PBR material & texture set (zero texture clones!)
+    var scaledGeos = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+    function scaleMeshUVs(mesh, sx, sy) {
+      var g = mesh.geometry;
+      if (!g || !g.attributes || !g.attributes.uv) return;
+      if (scaledGeos && scaledGeos.has(g)) {
+        g = g.clone();
+        mesh.geometry = g;
+      }
+      var uv = g.attributes.uv;
+      for (var i = 0; i < uv.count; i++) {
+        uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy);
+      }
+      uv.needsUpdate = true;
+      if (scaledGeos) scaledGeos.add(g);
+    }
+
     // Upgrade existing nave & chapel geometry materials & enable soft shadows cleanly
     scene.traverse(function (o) {
       if (o.isMesh && o.material && o.material.isMeshStandardMaterial) {
@@ -169,14 +186,9 @@
         if (gType === 'PlaneGeometry' && Math.abs(o.position.y) < 0.06 && Math.abs(o.rotation.x + Math.PI / 2) < 0.1) {
           if (o.userData && o.userData.floorSize && floorPBR) {
             var fs = o.userData.floorSize;
-            var rm = floorMat.clone();
-            if (floorPBR.map) { rm.map = floorPBR.map.clone(); rm.map.needsUpdate = true; rm.map.repeat.set(fs[0] / 3.8, fs[1] / 3.8); }
-            if (floorPBR.normalMap) { rm.normalMap = floorPBR.normalMap.clone(); rm.normalMap.needsUpdate = true; rm.normalMap.repeat.set(fs[0] / 3.8, fs[1] / 3.8); }
-            if (floorPBR.roughnessMap) { rm.roughnessMap = floorPBR.roughnessMap.clone(); rm.roughnessMap.needsUpdate = true; rm.roughnessMap.repeat.set(fs[0] / 3.8, fs[1] / 3.8); }
-            o.material = rm;
-          } else {
-            o.material = floorMat;
+            scaleMeshUVs(o, (fs[0] / 3.8) / 6.0, (fs[1] / 3.8) / 16.0);
           }
+          o.material = floorMat;
           o.receiveShadow = true;
           o.castShadow = false;
         } else if (gType === 'BufferGeometry' && o.material.side === THREE.DoubleSide) {
@@ -188,18 +200,11 @@
             var span = Math.max(geo.parameters.width || 1, geo.parameters.depth || 1);
             var hSpan = geo.parameters.height || 1;
             if (span > 11 && hSpan > 4) {
-              var wm = wallMat.clone();
               var rx = Math.max(2, span / 3.6), ry = Math.max(1.5, hSpan / 3.4);
-              if (stonePBR.map) { wm.map = stonePBR.map.clone(); wm.map.needsUpdate = true; wm.map.repeat.set(rx, ry); }
-              if (stonePBR.normalMap) { wm.normalMap = stonePBR.normalMap.clone(); wm.normalMap.needsUpdate = true; wm.normalMap.repeat.set(rx, ry); }
-              if (stonePBR.roughnessMap) { wm.roughnessMap = stonePBR.roughnessMap.clone(); wm.roughnessMap.needsUpdate = true; wm.roughnessMap.repeat.set(rx, ry); }
-              o.material = wm;
-            } else {
-              o.material = wallMat;
+              scaleMeshUVs(o, rx / 1.8, ry / 2.2);
             }
-          } else {
-            o.material = wallMat;
           }
+          o.material = wallMat;
           o.castShadow = true;
           o.receiveShadow = true;
         } else if (mCol === 0xd4d8dc) {
@@ -214,22 +219,15 @@
           o.material = ironMat;
           o.castShadow = true;
         } else if (o.material.roughness === 0.7 && o.material.map && mCol === 0xffffff) {
-          // Chapel wainscoting & oak doors with world-proportional grain repeat
+          // Chapel wainscoting & oak doors with world-proportional grain repeat (shared oakMat)
           if (gType === 'BoxGeometry' && geo.parameters && oakPBR) {
             var wSpan = Math.max(geo.parameters.width || 1, geo.parameters.depth || 1);
             if (wSpan > 4) {
-              var om = oakMat.clone();
               var orx = Math.max(2, wSpan / 1.8);
-              if (oakPBR.map) { om.map = oakPBR.map.clone(); om.map.needsUpdate = true; om.map.repeat.set(orx, 1); }
-              if (oakPBR.normalMap) { om.normalMap = oakPBR.normalMap.clone(); om.normalMap.needsUpdate = true; om.normalMap.repeat.set(orx, 1); }
-              if (oakPBR.roughnessMap) { om.roughnessMap = oakPBR.roughnessMap.clone(); om.roughnessMap.needsUpdate = true; om.roughnessMap.repeat.set(orx, 1); }
-              o.material = om;
-            } else {
-              o.material = oakMat;
+              scaleMeshUVs(o, orx / 1.6, 1.0 / 1.6);
             }
-          } else {
-            o.material = oakMat;
           }
+          o.material = oakMat;
           o.castShadow = true;
           o.receiveShadow = true;
         }

@@ -89,6 +89,7 @@ if(chapelList&&chapelBtn&&chapelDrawer){
   naveBtn.addEventListener('click',function(){
     setChapelDrawer(false);
     if(CG.ui.isOpen())CG.ui.closePopup();
+    if(CG.artLoader&&CG.artLoader.prioritizeSection)CG.artLoader.prioritizeSection('nave');
     controls.walkTo({x:0,z:-4,yaw:0,pitch:0});
   });
   chapelList.appendChild(naveBtn);
@@ -105,6 +106,7 @@ if(chapelList&&chapelBtn&&chapelDrawer){
         helpEl.style.display='none';
         controls.setEnabled(true);
       }
+      if(CG.artLoader&&CG.artLoader.prioritizeSection)CG.artLoader.prioritizeSection(d.section);
       controls.walkTo(d.inside);
     });
     chapelList.appendChild(item);
@@ -162,6 +164,7 @@ function walkToDoorHit(x,y){
       var isBack=door.inside.z<-48;
       var onInside=isBack?cp.z<-48:Math.abs(cp.x)>9;
       var target=onInside?door.outside:door.inside;
+      if(CG.artLoader&&CG.artLoader.prioritizeSection)CG.artLoader.prioritizeSection(onInside?'nave':door.section);
       showFloorMarker(target.x,target.z);
       controls.walkTo(target);
       return true;

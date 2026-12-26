@@ -115,7 +115,8 @@
 
   // 1. 1024x1024 Flat-Dressed Historic Bath / York Minster Ashlar Limestone PBR
   CG.textures.makeStonePBR = function () {
-    var W = 1024, H = 1024;
+    var S = (window.CG && CG.isMobile) ? 512 : 1024;
+    var W = S, H = S;
     var fbmA = makeNoise2D(32, 101);
     var fbmB = makeNoise2D(64, 207);
     var fbmC = makeNoise2D(32, 313);
@@ -195,7 +196,8 @@
 
   // 2. 1024x1024 Veined Polished Cathedral Marble Floor PBR (Subtle Organic Nero & Botticino Travertine + Worn Mirror Specular)
   CG.textures.makeFloorPBR = function () {
-    var W = 1024, H = 1024;
+    var S = (window.CG && CG.isMobile) ? 512 : 1024;
+    var W = S, H = S;
     var fbmA = makeNoise2D(32, 419);
     var fbmB = makeNoise2D(64, 523);
     var fbmC = makeNoise2D(32, 641);
